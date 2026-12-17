@@ -625,9 +625,12 @@ def test_connectors_api_rbac_and_endpoints(isolated_db, monkeypatch):
     assert resp.status_code == 200
     names = [c["name"] for c in resp.json()["connectors"]]
     assert set(names) == {
-        "netbox", "zabbix", "prtg", "opennms", "glpi", "nvd", "operator_feeds",
+        "netbox", "zabbix", "prtg", "opennms", "unifi",
+        "cloud_aws", "cloud_azure", "cloud_gcp",
+        "glpi", "nvd", "operator_feeds",
         "wazuh", "elastic_siem", "splunk", "syslog_cef",
     }
+    assert client.get("/api/v1/connectors/cloud/summary", headers=vh).status_code == 200
 
     # 4. Connecteur inconnu -> 404
     assert client.post("/api/v1/connectors/inconnu/test", headers=ah).status_code == 404

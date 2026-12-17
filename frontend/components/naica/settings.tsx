@@ -10,6 +10,7 @@ import {
   CalendarClock,
   CheckCircle2,
   Clock,
+  Cloud,
   Info,
   Loader2,
   Network,
@@ -44,6 +45,10 @@ type ConnectorId =
   | "zabbix"
   | "prtg"
   | "opennms"
+  | "unifi"
+  | "cloud_aws"
+  | "cloud_azure"
+  | "cloud_gcp"
   | "wazuh"
   | "elastic_siem"
   | "splunk"
@@ -92,6 +97,37 @@ const CONNECTOR_CATEGORIES: ConnectorCategoryGroup[] = [
         name: "OpenNMS",
         mode: "Lecture seule",
         summary: "Alarmes, pannes actives (outages) et nœuds OpenNMS.",
+      },
+      {
+        id: "unifi",
+        name: "Ubiquiti UniFi",
+        mode: "Lecture seule",
+        summary: "API Network v11.1.61 (Local ou Cloud Proxy) : sites, switchs, AP, clients & alertes API-first.",
+      },
+    ],
+  },
+  {
+    id: "cloud_hybrid",
+    title: "Infra Cloud & Hybride",
+    icon: Cloud,
+    items: [
+      {
+        id: "cloud_aws",
+        name: "AWS",
+        mode: "Lecture seule",
+        summary: "VPCs, VPN site-to-site, Security Groups, instances EC2 et posture hybride.",
+      },
+      {
+        id: "cloud_azure",
+        name: "Microsoft Azure",
+        mode: "Lecture seule",
+        summary: "VNets, passerelles VPN, NSGs, VMs et corrélation réseau hybride.",
+      },
+      {
+        id: "cloud_gcp",
+        name: "Google Cloud (GCP)",
+        mode: "Lecture seule",
+        summary: "Réseaux VPC, tunnels VPN, règles pare-feu et instances Compute Engine.",
       },
     ],
   },
@@ -252,6 +288,12 @@ const EMPTY_SECRETS = {
   glpi_app_token: "",
   glpi_user_token: "",
   nvd_api_key: "",
+  unifi_api_key: "",
+  aws_access_key_id: "",
+  aws_secret_access_key: "",
+  azure_client_secret: "",
+  azure_token: "",
+  gcp_token: "",
 };
 
 type SecretsState = typeof EMPTY_SECRETS;
@@ -705,6 +747,10 @@ export function SettingsContent() {
       const syslogCef = asRecord(connectors.syslog_cef);
       const nvd = asRecord(connectors.nvd);
       const opFeeds = asRecord(connectors.operator_feeds);
+      const unifiCfg = asRecord(connectors.unifi);
+      const cloudAws = asRecord(connectors.cloud_aws);
+      const cloudAzure = asRecord(connectors.cloud_azure);
+      const cloudGcp = asRecord(connectors.cloud_gcp);
 
       const watch = asRecord(cfg.watch);
       const watchScheduler = asRecord(watch.scheduler);
@@ -823,6 +869,37 @@ export function SettingsContent() {
             enabled: !!opFeeds.enabled,
             feeds: getOperatorFeeds(),
           },
+          unifi: {
+            enabled: !!unifiCfg.enabled,
+            mode: String(unifiCfg.mode ?? "local"),
+            url: String(unifiCfg.url ?? ""),
+            console_id: String(unifiCfg.console_id ?? ""),
+            verify_tls: unifiCfg.verify_tls === true,
+            include_clients: unifiCfg.include_clients !== false,
+            include_stats: unifiCfg.include_stats !== false,
+            syslog_fallback_enabled: unifiCfg.syslog_fallback_enabled !== false,
+          },
+          cloud_aws: {
+            enabled: !!cloudAws.enabled,
+            regions: Array.isArray(cloudAws.regions)
+              ? cloudAws.regions
+              : String(cloudAws.regions ?? "eu-west-3")
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean),
+          },
+          cloud_azure: {
+            enabled: !!cloudAzure.enabled,
+            subscription_id: String(cloudAzure.subscription_id ?? ""),
+            tenant_id: String(cloudAzure.tenant_id ?? ""),
+            client_id: String(cloudAzure.client_id ?? ""),
+            verify_tls: cloudAzure.verify_tls !== false,
+          },
+          cloud_gcp: {
+            enabled: !!cloudGcp.enabled,
+            project_id: String(cloudGcp.project_id ?? ""),
+            verify_tls: cloudGcp.verify_tls !== false,
+          },
         },
         watch: {
           scheduler: {
@@ -866,6 +943,10 @@ export function SettingsContent() {
   const zabbix = asRecord(connectors.zabbix);
   const prtg = asRecord(connectors.prtg);
   const opennms = asRecord(cfg.opennms);
+  const unifiCfg = asRecord(connectors.unifi);
+  const cloudAws = asRecord(connectors.cloud_aws);
+  const cloudAzure = asRecord(connectors.cloud_azure);
+  const cloudGcp = asRecord(connectors.cloud_gcp);
   const wazuh = asRecord(connectors.wazuh);
   const elasticSiem = asRecord(connectors.elastic_siem);
   const splunk = asRecord(connectors.splunk);
@@ -1193,6 +1274,218 @@ export function SettingsContent() {
                     placeholder="•••••• (coffre)"
                     value={secrets.prtg_passhash}
                     onChange={(e) => setSecrets({ ...secrets, prtg_passhash: e.target.value })}
+                  />
+                </Field>
+              </ConnectorCard>
+                  )}
+
+              {/* Ubiquiti UniFi Network v11.1.61 */}
+                  {selectedConnector === "unifi" && (
+              <ConnectorCard
+                title="Ubiquiti UniFi Network (API v11.1.61 — lecture seule)"
+                description="Synchronise sites, switchs, bornes Wi-Fi, clients et télémétrie via X-API-Key (mode Local ou Cloud Proxy) avec génération d'alertes API-first pour contourner le syslog CEF Ubiquiti."
+                status={connectorStatuses.unifi}
+                testing={!!testingConn.unifi}
+                syncing={!!syncingConn.unifi}
+                feedback={connFeedback.unifi}
+                onTest={() => testConnector("unifi")}
+                onSync={() => syncConnector("unifi")}
+              >
+                <Toggle
+                  label="Activer le connecteur UniFi Network"
+                  checked={!!unifiCfg.enabled}
+                  onChange={(v) => updConnector("unifi", "enabled", v)}
+                />
+                <Toggle
+                  label="Vérifier le certificat TLS"
+                  checked={unifiCfg.verify_tls === true}
+                  onChange={(v) => updConnector("unifi", "verify_tls", v)}
+                />
+                <Field label="Mode de connexion">
+                  <select
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={String(unifiCfg.mode ?? "local")}
+                    onChange={(e) => updConnector("unifi", "mode", e.target.value)}
+                  >
+                    <option value="local">Console locale (/proxy/network/integration/v1)</option>
+                    <option value="cloud">UniFi Site Manager Cloud Proxy (api.ui.com)</option>
+                  </select>
+                </Field>
+                <Field label="URL console ou proxy">
+                  <Input
+                    value={String(unifiCfg.url ?? "")}
+                    onChange={(e) => updConnector("unifi", "url", e.target.value)}
+                    placeholder="https://192.0.2.1 ou https://api.ui.com"
+                  />
+                </Field>
+                <Field label="Console ID (mode Cloud uniquement)">
+                  <Input
+                    value={String(unifiCfg.console_id ?? "")}
+                    onChange={(e) => updConnector("unifi", "console_id", e.target.value)}
+                    placeholder="Optionnel en mode local"
+                  />
+                </Field>
+                <Field label="Clé API UniFi X-API-Key (coffre-fort)">
+                  <Input
+                    type="password"
+                    placeholder="•••••• (coffre)"
+                    value={secrets.unifi_api_key}
+                    onChange={(e) => setSecrets({ ...secrets, unifi_api_key: e.target.value })}
+                  />
+                </Field>
+                <Toggle
+                  label="Collecter les statistiques temps réel (CPU/RAM/Uplink)"
+                  checked={unifiCfg.include_stats !== false}
+                  onChange={(v) => updConnector("unifi", "include_stats", v)}
+                />
+                <Toggle
+                  label="Collecter les clients connectés"
+                  checked={unifiCfg.include_clients !== false}
+                  onChange={(v) => updConnector("unifi", "include_clients", v)}
+                />
+              </ConnectorCard>
+                  )}
+
+              {/* Cloud AWS */}
+                  {selectedConnector === "cloud_aws" && (
+              <ConnectorCard
+                title="AWS — Infra Cloud & Hybride (lecture seule)"
+                description="Inventaire multi-régions VPC, subnets, passerelles VPN site-to-site, Security Groups, EC2 et corrélation hybride avec votre réseau on-prem."
+                status={connectorStatuses.cloud_aws}
+                testing={!!testingConn.cloud_aws}
+                syncing={!!syncingConn.cloud_aws}
+                feedback={connFeedback.cloud_aws}
+                onTest={() => testConnector("cloud_aws")}
+                onSync={() => syncConnector("cloud_aws")}
+              >
+                <div className="sm:col-span-2">
+                  <Toggle
+                    label="Activer le connecteur AWS (lecture seule)"
+                    checked={!!cloudAws.enabled}
+                    onChange={(v) => updConnector("cloud_aws", "enabled", v)}
+                  />
+                </div>
+                <Field label="Régions AWS (séparées par des virgules)">
+                  <Input
+                    value={Array.isArray(cloudAws.regions) ? cloudAws.regions.join(", ") : String(cloudAws.regions ?? "eu-west-3")}
+                    onChange={(e) =>
+                      updConnector(
+                        "cloud_aws",
+                        "regions",
+                        e.target.value.split(",").map((s) => s.trim()).filter(Boolean)
+                      )
+                    }
+                    placeholder="eu-west-3, eu-west-1"
+                  />
+                </Field>
+                <Field label="AWS Access Key ID (coffre-fort)">
+                  <Input
+                    type="password"
+                    placeholder="•••••• (coffre)"
+                    value={secrets.aws_access_key_id}
+                    onChange={(e) => setSecrets({ ...secrets, aws_access_key_id: e.target.value })}
+                  />
+                </Field>
+                <Field label="AWS Secret Access Key (coffre-fort)">
+                  <Input
+                    type="password"
+                    placeholder="•••••• (coffre)"
+                    value={secrets.aws_secret_access_key}
+                    onChange={(e) => setSecrets({ ...secrets, aws_secret_access_key: e.target.value })}
+                  />
+                </Field>
+              </ConnectorCard>
+                  )}
+
+              {/* Cloud Azure */}
+                  {selectedConnector === "cloud_azure" && (
+              <ConnectorCard
+                title="Microsoft Azure — Infra Cloud & Hybride (lecture seule)"
+                description="Collecte VNets, passerelles VPN, NSGs et VMs via Azure ARM REST API avec détection de règles exposées et corrélation hybride."
+                status={connectorStatuses.cloud_azure}
+                testing={!!testingConn.cloud_azure}
+                syncing={!!syncingConn.cloud_azure}
+                feedback={connFeedback.cloud_azure}
+                onTest={() => testConnector("cloud_azure")}
+                onSync={() => syncConnector("cloud_azure")}
+              >
+                <Toggle
+                  label="Activer le connecteur Microsoft Azure"
+                  checked={!!cloudAzure.enabled}
+                  onChange={(v) => updConnector("cloud_azure", "enabled", v)}
+                />
+                <Toggle
+                  label="Vérifier le certificat TLS"
+                  checked={cloudAzure.verify_tls !== false}
+                  onChange={(v) => updConnector("cloud_azure", "verify_tls", v)}
+                />
+                <Field label="Subscription ID">
+                  <Input
+                    value={String(cloudAzure.subscription_id ?? "")}
+                    onChange={(e) => updConnector("cloud_azure", "subscription_id", e.target.value)}
+                    placeholder="00000000-0000-0000-0000-000000000000"
+                  />
+                </Field>
+                <Field label="Tenant ID (OAuth2)">
+                  <Input
+                    value={String(cloudAzure.tenant_id ?? "")}
+                    onChange={(e) => updConnector("cloud_azure", "tenant_id", e.target.value)}
+                    placeholder="Optionnel si Bearer token direct"
+                  />
+                </Field>
+                <Field label="Client ID (Service Principal)">
+                  <Input
+                    value={String(cloudAzure.client_id ?? "")}
+                    onChange={(e) => updConnector("cloud_azure", "client_id", e.target.value)}
+                    placeholder="Application (client) ID"
+                  />
+                </Field>
+                <Field label="Client Secret ou Bearer Token (coffre-fort)">
+                  <Input
+                    type="password"
+                    placeholder="•••••• (coffre)"
+                    value={secrets.azure_client_secret}
+                    onChange={(e) => setSecrets({ ...secrets, azure_client_secret: e.target.value })}
+                  />
+                </Field>
+              </ConnectorCard>
+                  )}
+
+              {/* Cloud GCP */}
+                  {selectedConnector === "cloud_gcp" && (
+              <ConnectorCard
+                title="Google Cloud (GCP) — Infra Cloud & Hybride (lecture seule)"
+                description="Collecte réseaux VPC, sous-réseaux, tunnels VPN, règles pare-feu et instances Compute Engine avec analyse de posture."
+                status={connectorStatuses.cloud_gcp}
+                testing={!!testingConn.cloud_gcp}
+                syncing={!!syncingConn.cloud_gcp}
+                feedback={connFeedback.cloud_gcp}
+                onTest={() => testConnector("cloud_gcp")}
+                onSync={() => syncConnector("cloud_gcp")}
+              >
+                <Toggle
+                  label="Activer le connecteur Google Cloud"
+                  checked={!!cloudGcp.enabled}
+                  onChange={(v) => updConnector("cloud_gcp", "enabled", v)}
+                />
+                <Toggle
+                  label="Vérifier le certificat TLS"
+                  checked={cloudGcp.verify_tls !== false}
+                  onChange={(v) => updConnector("cloud_gcp", "verify_tls", v)}
+                />
+                <Field label="GCP Project ID">
+                  <Input
+                    value={String(cloudGcp.project_id ?? "")}
+                    onChange={(e) => updConnector("cloud_gcp", "project_id", e.target.value)}
+                    placeholder="my-gcp-project-id"
+                  />
+                </Field>
+                <Field label="Jeton OAuth2 Bearer GCP (coffre-fort)">
+                  <Input
+                    type="password"
+                    placeholder="•••••• (coffre)"
+                    value={secrets.gcp_token}
+                    onChange={(e) => setSecrets({ ...secrets, gcp_token: e.target.value })}
                   />
                 </Field>
               </ConnectorCard>

@@ -2834,12 +2834,16 @@ def save_settings_ep(body: SettingsBody, _a: Dict[str, Any] = Depends(require_ad
         if body.secrets and body.secrets.get("opennms_pass"):
             data["opennms"]["password"] = "VAULT:opennms_pass"
 
-    # Connecteurs externes (netbox, zabbix, prtg, opennms, wazuh, elastic_siem, splunk, syslog_cef, nvd, operator_feeds)
+    # Connecteurs externes (netbox, zabbix, prtg, opennms, unifi, cloud_*, wazuh, elastic_siem, splunk, syslog_cef, nvd, operator_feeds)
     _CONNECTOR_NAMES = (
         "netbox",
         "zabbix",
         "prtg",
         "opennms",
+        "unifi",
+        "cloud_aws",
+        "cloud_azure",
+        "cloud_gcp",
         "wazuh",
         "elastic_siem",
         "splunk",
@@ -2867,6 +2871,12 @@ def save_settings_ep(body: SettingsBody, _a: Dict[str, Any] = Depends(require_ad
             "elastic_api_key": ("elastic_siem", "api_key"),
             "splunk_token": ("splunk", "token"),
             "nvd_api_key": ("nvd", "api_key"),
+            "unifi_api_key": ("unifi", "api_key"),
+            "aws_access_key_id": ("cloud_aws", "access_key_id"),
+            "aws_secret_access_key": ("cloud_aws", "secret_access_key"),
+            "azure_client_secret": ("cloud_azure", "client_secret"),
+            "azure_token": ("cloud_azure", "token"),
+            "gcp_token": ("cloud_gcp", "token"),
         }
         for skey, (cname, field) in _CONN_SECRET_REFS.items():
             if body.secrets.get(skey):

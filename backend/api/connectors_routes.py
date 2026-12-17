@@ -48,6 +48,20 @@ from naica.connectors.siem import (
 )
 from naica.connectors.wazuh import is_wazuh_configured, sync_wazuh, test_wazuh
 from naica.connectors.zabbix import is_zabbix_configured, sync_zabbix, test_zabbix
+from naica.connectors.unifi import (
+    ingest_unifi_syslog_lines,
+    is_unifi_configured,
+    sync_unifi,
+    test_unifi,
+)
+from naica.connectors.cloud import (
+    build_hybrid_cloud_summary,
+    is_provider_configured as is_cloud_configured,
+    sync_aws,
+    sync_azure,
+    sync_gcp,
+    test_connection as test_cloud_connection,
+)
 from naica.database import db
 from naica.operational import glpi_client
 from naica.watch import service as watch_service
@@ -59,6 +73,10 @@ SUPPORTED_CONNECTORS = (
     "zabbix",
     "prtg",
     "opennms",
+    "unifi",
+    "cloud_aws",
+    "cloud_azure",
+    "cloud_gcp",
     "wazuh",
     "elastic_siem",
     "splunk",
@@ -330,12 +348,33 @@ def list_connectors(_admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str
                 "maintenances": _safe_scalar(conn, "SELECT COUNT(*) FROM operator_maintenances"),
                 "feeds_configured": len((get_connector_config("operator_feeds", st).get("feeds") or [])),
             },
+            "unifi": {
+                "devices": _safe_scalar(conn, "SELECT COUNT(*) FROM external_inventory_items WHERE source='unifi' AND kind != 'client'"),
+                "clients": _safe_scalar(conn, "SELECT COUNT(*) FROM external_inventory_items WHERE source='unifi' AND kind = 'client'"),
+                "open_alerts": _safe_scalar(conn, "SELECT COUNT(*) FROM external_alerts WHERE source IN ('unifi','unifi_syslog') AND status='OPEN'"),
+            },
+            "cloud_aws": {
+                "assets": _safe_scalar(conn, "SELECT COUNT(*) FROM external_inventory_items WHERE source='cloud_aws'"),
+                "open_alerts": _safe_scalar(conn, "SELECT COUNT(*) FROM external_alerts WHERE source='cloud_aws' AND status='OPEN'"),
+            },
+            "cloud_azure": {
+                "assets": _safe_scalar(conn, "SELECT COUNT(*) FROM external_inventory_items WHERE source='cloud_azure'"),
+                "open_alerts": _safe_scalar(conn, "SELECT COUNT(*) FROM external_alerts WHERE source='cloud_azure' AND status='OPEN'"),
+            },
+            "cloud_gcp": {
+                "assets": _safe_scalar(conn, "SELECT COUNT(*) FROM external_inventory_items WHERE source='cloud_gcp'"),
+                "open_alerts": _safe_scalar(conn, "SELECT COUNT(*) FROM external_alerts WHERE source='cloud_gcp' AND status='OPEN'"),
+            },
         }
 
     nb_cfg = get_connector_config("netbox", st)
     zb_cfg = get_connector_config("zabbix", st)
     prtg_cfg = get_connector_config("prtg", st)
     onms_cfg = {**get_connector_config("opennms", st), **(st.get("opennms") or {})}
+    unifi_cfg = get_connector_config("unifi", st)
+    aws_cfg = get_connector_config("cloud_aws", st)
+    azure_cfg = get_connector_config("cloud_azure", st)
+    gcp_cfg = get_connector_config("cloud_gcp", st)
     wazuh_cfg = get_connector_config("wazuh", st)
     elastic_cfg = get_connector_config("elastic_siem", st)
     splunk_cfg = get_connector_config("splunk", st)
@@ -434,6 +473,38 @@ def list_connectors(_admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str
             "last_run": last_runs.get("operator_feeds"),
             "counts": counts["operator_feeds"],
         },
+        {
+            "name": "unifi",
+            "label": "Ubiquiti UniFi Network (API v11.1.61)",
+            "enabled": bool(unifi_cfg.get("enabled", False)),
+            "configured": is_unifi_configured(st),
+            "last_run": last_runs.get("unifi"),
+            "counts": counts["unifi"],
+        },
+        {
+            "name": "cloud_aws",
+            "label": "AWS (VPC, VPN, Security Groups, EC2)",
+            "enabled": bool(aws_cfg.get("enabled", False)),
+            "configured": is_cloud_configured("aws", st),
+            "last_run": last_runs.get("cloud_aws"),
+            "counts": counts["cloud_aws"],
+        },
+        {
+            "name": "cloud_azure",
+            "label": "Microsoft Azure (VNets, VPN, NSGs, VMs)",
+            "enabled": bool(azure_cfg.get("enabled", False)),
+            "configured": is_cloud_configured("azure", st),
+            "last_run": last_runs.get("cloud_azure"),
+            "counts": counts["cloud_azure"],
+        },
+        {
+            "name": "cloud_gcp",
+            "label": "Google Cloud (VPC, VPN Tunnels, Firewalls, Compute)",
+            "enabled": bool(gcp_cfg.get("enabled", False)),
+            "configured": is_cloud_configured("gcp", st),
+            "last_run": last_runs.get("cloud_gcp"),
+            "counts": counts["cloud_gcp"],
+        },
     ]
     return {"connectors": connectors}
 
@@ -450,6 +521,14 @@ def test_connector(name: str, _admin: Dict[str, Any] = Depends(require_admin)) -
         return test_prtg()
     if key == "opennms":
         return test_opennms()
+    if key == "unifi":
+        return test_unifi()
+    if key == "cloud_aws":
+        return test_cloud_connection("aws")
+    if key == "cloud_azure":
+        return test_cloud_connection("azure")
+    if key == "cloud_gcp":
+        return test_cloud_connection("gcp")
     if key == "wazuh":
         return test_wazuh()
     if key == "elastic_siem":
@@ -480,6 +559,14 @@ def sync_connector(name: str, admin: Dict[str, Any] = Depends(require_admin)) ->
         return sync_prtg(actor=actor)
     if key == "opennms":
         return sync_opennms(actor=actor)
+    if key == "unifi":
+        return sync_unifi(actor=actor)
+    if key == "cloud_aws":
+        return sync_aws(actor=actor)
+    if key == "cloud_azure":
+        return sync_azure(actor=actor)
+    if key == "cloud_gcp":
+        return sync_gcp(actor=actor)
     if key == "wazuh":
         return sync_wazuh(actor=actor)
     if key == "elastic_siem":
@@ -495,6 +582,29 @@ def sync_connector(name: str, admin: Dict[str, Any] = Depends(require_admin)) ->
     if key == "operator_feeds":
         return sync_operator_feeds(actor=actor)
     raise HTTPException(404, f"Connecteur inconnu : {name}")
+
+
+@router.get("/cloud/summary")
+def cloud_hybrid_summary(_viewer: Dict[str, Any] = Depends(require_viewer)) -> Dict[str, Any]:
+    """Synthèse multi-cloud (AWS / Azure / GCP) et corrélations hybrides on-prem ↔ cloud."""
+    return build_hybrid_cloud_summary()
+
+
+@router.post("/unifi/syslog-ingest")
+def unifi_syslog_ingest(
+    payload: Dict[str, Any],
+    admin: Dict[str, Any] = Depends(require_admin),
+) -> Dict[str, Any]:
+    """Ingestion manuelle/webhook de lignes syslog brutes UniFi (contournement CEF cassé)."""
+    lines = payload.get("lines")
+    if isinstance(lines, str):
+        lines = lines.splitlines()
+    if not isinstance(lines, list):
+        raise HTTPException(400, "Champ 'lines' (liste ou texte multi-lignes) obligatoire.")
+    return ingest_unifi_syslog_lines(
+        [str(x) for x in lines[:500]],
+        actor=admin.get("username") or "admin",
+    )
 
 
 @router.get("/external-alerts")

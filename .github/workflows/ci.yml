@@ -62,6 +62,10 @@ jobs:
         run: |
           pytest \
             backend/tests/test_security_hardening_p0.py \
+            backend/tests/test_unifi_connector.py \
+            backend/tests/test_cloud_connectors.py \
+            backend/tests/test_connectors.py \
+            backend/tests/test_siem_opennms_connectors.py \
             backend/tests/test_rbac_hardening.py \
             backend/tests/test_auth_bootstrap.py \
             backend/tests/test_glpi_readiness_hardening.py \

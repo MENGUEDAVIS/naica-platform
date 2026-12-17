@@ -277,6 +277,36 @@ outage_alert:
 watch:
   scheduler:
     enabled: false
+
+# Connecteurs externes (lecture seule — secrets stockés dans le Vault Fernet)
+connectors:
+  unifi:
+    enabled: false
+    mode: local                       # 'local' (console UniFi) ou 'cloud' (Site Manager api.ui.com)
+    url: 'https://192.0.2.1'          # ou https://api.ui.com en mode cloud
+    console_id: ''                    # requis uniquement en mode cloud
+    api_key: 'VAULT:unifi_api_key'    # header X-API-Key (API v11.1.61)
+    verify_tls: false
+    include_clients: true
+    include_stats: true
+    syslog_fallback_enabled: true
+  cloud_aws:
+    enabled: false
+    regions: ['eu-west-3']
+    access_key_id: 'VAULT:aws_access_key_id'
+    secret_access_key: 'VAULT:aws_secret_access_key'
+  cloud_azure:
+    enabled: false
+    subscription_id: ''
+    tenant_id: ''
+    client_id: ''
+    client_secret: 'VAULT:azure_client_secret'
+    verify_tls: true
+  cloud_gcp:
+    enabled: false
+    project_id: ''
+    token: 'VAULT:gcp_token'
+    verify_tls: true
     # jobs:
     #   watch_fortinet: {cadence: "every 6 hours"}     # ou "daily HH:MM"
     #   watch_cisa_kev: {enabled: false}
