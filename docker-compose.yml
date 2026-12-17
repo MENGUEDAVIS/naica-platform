@@ -1,0 +1,107 @@
+# NAICA v2 — orchestration conteneur (4 services)
+#
+#   docker compose up -d --build      # build + démarrage
+#   docker compose logs -f            # logs
+#   docker compose down               # arrêt
+#
+# Ports hôte (modifiables, ≠ 8080 et 9090 déjà pris) :
+#   UI (frontend)   → http://<serveur>:8095
+#   API (backend)   → http://<serveur>:8005   (optionnel, debug)
+#   Prometheus      → http://<serveur>:9091
+#   Grafana         → http://<serveur>:3001   (admin / voir GF_SECURITY_ADMIN_PASSWORD)
+#
+# L'hôte doit joindre le réseau CFAO (10.68.x) pour la collecte (Telnet/SSH, SNMP,
+# FortiGate 11443, OpenNMS 8980). Ollama local sur l'hôte = http://host.docker.internal:11434.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: naica-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${NAICA_PG_DB:-naica}
+      - POSTGRES_USER=${NAICA_PG_USER:-naica}
+      - POSTGRES_PASSWORD=${NAICA_PG_PASSWORD:-naica_pg_local}
+    ports:
+      - "127.0.0.1:${NAICA_PG_PORT:-5435}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NAICA_PG_USER:-naica} -d ${NAICA_PG_DB:-naica}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: naica-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Logs Python non bufferisés : indispensable pour diagnostiquer via docker logs
+      - PYTHONUNBUFFERED=1
+      - NAICA_API_HOST=0.0.0.0
+      - NAICA_API_PORT=8000
+      - NAICA_CONFIG_DIR=/app/etc/naica
+      - NAICA_DB_BACKEND=${NAICA_DB_BACKEND:-postgres}
+      - NAICA_ALLOW_PROD_POSTGRES=${NAICA_ALLOW_PROD_POSTGRES:-true}
+      - NAICA_PG_URL=postgresql+psycopg://${NAICA_PG_USER:-naica}:${NAICA_PG_PASSWORD:-naica_pg_local}@postgres:5432/${NAICA_PG_DB:-naica}
+    ports:
+      - "${NAICA_API_PORT:-8005}:8000"      # API JSON + /metrics (optionnel en externe)
+      - "${NAICA_FLOW_PORT:-2055}:2055/udp"  # collecteur NetFlow
+    volumes:
+      - ./backend/config:/app/etc/naica     # settings.yaml + .vault_key + inventory.yaml
+      - ./backend/data:/app/data            # base SQLite (persistée)
+      - ./backend/logs:/app/logs
+      - ./backend/forti:/app/forti
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # Ollama local éventuel
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: ""            # même origine : /api relayé vers le backend
+    container_name: naica-frontend
+    restart: unless-stopped
+    environment:
+      - BACKEND_URL=http://backend:8000     # proxy interne (voir next.config.ts)
+    ports:
+      - "${NAICA_UI_PORT:-8095}:3000"       # interface web
+    depends_on:
+      - backend
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: naica-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${NAICA_PROM_PORT:-9091}:9090"
+    depends_on:
+      - backend
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: naica-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-naica}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      # Provisioning automatique : datasource Prometheus + tableau de bord NAICA
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "${NAICA_GRAFANA_PORT:-3001}:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres-data:
+  prometheus-data:
+  grafana-data:

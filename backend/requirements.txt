@@ -1,0 +1,25 @@
+# NAICA v2.0 — requirements
+netmiko>=4.3.0
+# Paramiko 5 a retiré les KEX SHA-1 (group14-sha1 / GEX-sha1 / group1) et ssh-rsa.
+# Les Catalyst Cisco-1.25 du parc (PoE siège) n'annoncent que ça, plus les MAC
+# hmac-sha1 / hmac-md5 (pas hmac-sha2) et souvent aes128-cbc ou 3des-cbc.
+paramiko>=4.0,<5
+pysnmp>=6.0.0
+fastapi>=0.110.0
+uvicorn>=0.29.0
+click>=8.1.0
+pyyaml>=6.0.1
+cryptography>=42.0.0
+requests>=2.31.0
+schedule>=1.2.0
+jinja2>=3.1.3
+ollama>=0.1.8
+rich>=13.0.0   # nice CLI tables
+python-dotenv>=1.0.0
+python-multipart>=0.0.9    # form parsing FastAPI
+bcrypt>=4.1.0              # hachage des mots de passe (RBAC) — repli PBKDF2 si absent
+xhtml2pdf>=0.2.11          # export PDF des rapports hebdomadaires (optionnel)
+markdown>=3.5
+icmplib>=3.0
+sqlalchemy>=2.0             # couche de persistance portable
+psycopg[binary]>=3.1         # pilote PostgreSQL runtime et migration SQLite -> PostgreSQL

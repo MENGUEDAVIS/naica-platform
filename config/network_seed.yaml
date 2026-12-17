@@ -1,0 +1,20 @@
+# NAICA — Données réseau initiales d'amorçage (Network Seed)
+# Sépare la configuration réseau / opérateur du code applicatif.
+# La base de données (table wan_links) reste la source d'autorité runtime.
+#
+# Exemple (remplacer par vos sites et IP publiques / PE opérateurs) :
+# wan_links:
+#   HQ:
+#     ISP1: "198.51.100.10"
+#     ISP2: "203.0.113.10"
+#   Branch-1:
+#     ISP1: "198.51.100.20"
+#
+# operator_prefixes:
+#   ISP1:
+#     - "198.51.100."
+#   ISP2:
+#     - "203.0.113."
+
+wan_links: {}
+operator_prefixes: {}

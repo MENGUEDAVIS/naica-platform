@@ -1,0 +1,5 @@
+{
+  "schema": "naica.advisory-features/1",
+  "description": "Per-advisory overrides of what NAICA derives from advisory text. An entry here is a curated fact (state=declared by the curator, with provenance). Empty by default: NAICA never invents advisory facts. Add entries as {\"advisory_id\": {\"required_features\": [\"http_server\"], \"feature_independent\": false, \"affected_platforms\": [\"regex on PID\"], \"source_url\": \"...\", \"entered_by\": \"...\", \"retrieved_at\": \"YYYY-MM-DD\"}}.",
+  "advisories": {}
+}

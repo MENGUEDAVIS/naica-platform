@@ -1,0 +1,31 @@
+# Backend image — aucun secret ni donnée réelle (fournis au runtime par volumes)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+
+# Secrets & données réelles
+config/.vault_key
+config/vault.yaml.enc
+config/settings.yaml
+config/inventory.yaml
+config/*_pass*
+*.key
+.env
+secrets/
+# Dossiers runtime ancrés à la racine du contexte (garde naica/data/oui.tsv dans l'image)
+/data/
+/logs/
+/forti/
+*.db
+*.db-wal
+*.db-shm
+
+# Tests / scripts / divers
+tests/
+scripts/
+*.md
+*.log
+*.tmp

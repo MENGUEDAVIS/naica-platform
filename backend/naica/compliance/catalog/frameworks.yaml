@@ -1,0 +1,39 @@
+# Référentiels et contrôles — MÉTADONNÉES UNIQUEMENT.
+# NAICA ne redistribue aucun texte normatif sous licence (ISO, CIS) : seuls figurent
+# l'identifiant, un titre court, une interprétation rédigée par NAICA et un lien officiel.
+# `verified: false` = non recoupé avec une copie sous licence ; à valider par un relecteur.
+# Le schéma accepte plus tard un champ `licensed_content_ref` (pointeur vers un dépôt sous licence)
+# sans modifier le modèle.
+version: 1
+retrieved_at: "2026-10-14"
+frameworks:
+  - id: ISO-27001-2022
+    name: "ISO/IEC 27001:2022 — Annexe A"
+    publisher: ISO/IEC
+    source_type: authoritative_framework
+    url: https://www.iso.org/standard/27001
+    license_note: "Norme payante : le texte des contrôles n'est pas reproduit."
+    controls:
+      - {identifier: "A.5.15", short_title: "Access control", interpretation: "Règles d'accès aux ressources fondées sur le besoin d'en connaître.", verified: false}
+      - {identifier: "A.8.2", short_title: "Privileged access rights", interpretation: "Attribution et usage des droits d'administration maîtrisés.", verified: false}
+      - {identifier: "A.8.5", short_title: "Secure authentication", interpretation: "Authentification adaptée au risque, nominative pour l'administration.", verified: false}
+      - {identifier: "A.8.9", short_title: "Configuration management", interpretation: "Configurations de référence définies, appliquées et contrôlées.", verified: false}
+      - {identifier: "A.8.14", short_title: "Redundancy of information processing facilities", interpretation: "Redondance suffisante pour la disponibilité exigée. Le mode STP n'en est qu'une contribution indirecte.", verified: false}
+      - {identifier: "A.8.20", short_title: "Networks security", interpretation: "Réseaux et équipements réseau sécurisés et gérés pour protéger l'information.", verified: false}
+      - {identifier: "A.8.21", short_title: "Security of network services", interpretation: "Mécanismes de sécurité des services réseau identifiés et exigés.", verified: false}
+      - {identifier: "A.8.22", short_title: "Segregation of networks", interpretation: "Groupes de services, d'utilisateurs et de systèmes séparés dans le réseau.", verified: false}
+      - {identifier: "A.8.24", short_title: "Use of cryptography", interpretation: "Règles d'usage de la cryptographie, y compris pour les flux d'administration.", verified: false}
+  - id: CIS-IOS
+    name: "CIS Cisco IOS Benchmark"
+    publisher: Center for Internet Security
+    source_type: authoritative_framework
+    url: https://www.cisecurity.org/benchmark/cisco
+    license_note: "Benchmark sous licence CIS : texte non reproduit. Les numéros de section ne sont pas affirmés tant qu'ils ne sont pas vérifiés sur la version applicable."
+    controls: []
+  - id: ANSSI
+    name: "ANSSI — publications et guides"
+    publisher: ANSSI
+    source_type: authoritative_framework
+    url: https://cyber.gouv.fr/publications
+    license_note: "Les numéros « Rxx » sont propres à chaque guide : sans document et version identifiés, ils ne désignent rien."
+    controls: []

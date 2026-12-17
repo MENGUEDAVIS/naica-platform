@@ -1,0 +1,84 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/backend/lib/
+/backend/lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtualenv
+.venv/
+venv/
+ENV/
+env/
+
+# Data & runtime (never commit) — dossiers runtime ancrés (PAS naica/data qui contient oui.tsv)
+/data/
+/logs/
+/backend/data/
+/backend/logs/
+*.db
+*.db-shm
+*.db-wal
+
+# Vault & secrets (CRITICAL) — à n'importe quel niveau (racine ou backend/)
+.vault_key
+vault.yaml.enc
+**/vault.yaml.enc
+**/.vault_key
+**/*_pass*
+*.key
+secrets/
+
+# Config réelle & données sensibles (le modèle settings.example.yaml est versionné)
+**/settings.yaml
+**/inventory.yaml
+forti/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Misc
+*.log
+*.tmp
+.env
+
+# Paquet de déploiement serveur (secrets + base locale — ne pas committer)
+deploy/
+
+# Collection de templates tierce (design extrait, non nécessaire au runtime)
+square-ui-master/
+
+# Rapports générés & dumps bruts contenant des configurations réelles et secrets
+reports/
+backend/scratch/
+scratch/
+terminals/
+mcps/
+captures_*/
+frontend/tsconfig.tsbuildinfo
+docs/audit-dsi/

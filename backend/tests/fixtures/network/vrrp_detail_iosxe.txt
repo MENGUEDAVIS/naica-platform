@@ -1,0 +1,18 @@
+Vlan60 - Group 60 - Address-Family IPv4
+  State is MASTER
+  State duration 3 mins 42.017 secs
+  Virtual IP address is 10.68.60.1
+  Virtual MAC address is 0000.5E00.013C
+  Advertisement interval is 1000 msec
+  Preemption enabled
+  Priority is 120
+  Master Router is 10.68.60.2 (local), priority is 120
+  Master Advertisement interval is 1000 msec (expires in 612 msec)
+  Master Down interval is unknown
+Vlan61 - Group 61 - Address-Family IPv4
+  State is BACKUP
+  Virtual IP address is 10.68.61.1
+  Virtual MAC address is 0000.5E00.013D
+  Preemption enabled
+  Priority is 100
+  Master Router is 10.68.61.3, priority is 120

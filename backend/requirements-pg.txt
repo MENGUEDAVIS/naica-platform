@@ -1,0 +1,4 @@
+# Compatibilite PostgreSQL et outillage de test/migration. Le pilote runtime est aussi declare dans requirements.txt.
+sqlalchemy>=2.0
+alembic>=1.13
+psycopg[binary]>=3.1

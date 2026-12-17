@@ -1,0 +1,16 @@
+# NAICA — Configuration Prometheus (TSDB des métriques)
+# Prometheus scrute l'exporteur du backend (/metrics) et conserve la série temporelle.
+# Grafana lit ensuite Prometheus pour des tableaux de bord réactifs.
+
+global:
+  scrape_interval: 30s
+  scrape_timeout: 15s
+
+scrape_configs:
+  - job_name: naica
+    metrics_path: /metrics
+    static_configs:
+      # nom du service backend dans docker-compose (ou host:port en direct)
+      - targets: ["backend:8000"]
+        labels:
+          app: naica

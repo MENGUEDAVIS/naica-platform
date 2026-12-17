@@ -1,0 +1,8725 @@
+{
+ "excluded": [],
+ "format": 2,
+ "tables": [
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "advisory_id",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "reasons",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "conditions",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "installed_version",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "vendor_says_release_affected",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "assessed_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "state"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_advapp_state",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "advisory_applicability",
+   "pk": [
+    "device_id",
+    "advisory_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "incident_id",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "alert_id",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "correlated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "correlation_rule",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'candidate'",
+     "name": "correlation_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0.5",
+     "name": "correlation_confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "correlation_reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "alert_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "operational_alerts"
+    },
+    {
+     "columns": [
+      "incident_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "operational_incidents"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "alert_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_aic_alert",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "alert_incident_correlations",
+   "pk": [
+    "incident_id",
+    "alert_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "name",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_value",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "reason",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "created_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "starts_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "expires_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "1",
+     "name": "active",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "metadata_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "scope_type"
+      },
+      {
+       "desc": false,
+       "name": "scope_value"
+      },
+      {
+       "desc": false,
+       "name": "active"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_asupp_scope",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "alert_suppression_rules",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "created_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "alert_type",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "description",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "remediation",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "llm_analysis",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "notified_mail",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": "0",
+     "name": "notified_teams",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": "0",
+     "name": "is_acked",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": null,
+     "name": "acked_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "SET NULL",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "created_at"
+      },
+      {
+       "desc": false,
+       "name": "severity"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_alerts_created",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "alerts",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "observed_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "identity_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "identity_confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "exact_pid",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "pid_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "os_family",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "version_raw",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "data",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "asset_identity",
+   "pk": [
+    "device_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "consumer_name",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "aggregate_type",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "aggregate_id",
+     "notnull": true,
+     "pk": 3,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "last_sequence_num",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "last_occurred_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "last_event_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_state_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "assurance_aggregate_offsets",
+   "pk": [
+    "consumer_name",
+    "aggregate_type",
+    "aggregate_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "provider",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "key",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "payload",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "retrieved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "ttl_s",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "error",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "etag",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_attempt_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "assurance_cache",
+   "pk": [
+    "provider",
+    "key"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "event_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "event_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "aggregate_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "aggregate_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "correlation_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "causation_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "1",
+     "name": "sequence_num",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "payload_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "metadata_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "occurred_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "recorded_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "published_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "'pending'",
+     "name": "processing_status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "retry_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "first_failure_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "last_failure_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "last_error",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_traceback",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "1",
+     "name": "schema_version",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "claimed_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "claimed_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "next_retry_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "event_type"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_outbox_site_type",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "correlation_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_outbox_corr",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "aggregate_type"
+      },
+      {
+       "desc": false,
+       "name": "aggregate_id"
+      },
+      {
+       "desc": false,
+       "name": "sequence_num"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_outbox_aggregate_seq",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "processing_status"
+      },
+      {
+       "desc": false,
+       "name": "occurred_at"
+      },
+      {
+       "desc": false,
+       "name": "sequence_num"
+      },
+      {
+       "desc": false,
+       "name": "id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_outbox_status_seq",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "assurance_outbox",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "event_id"
+     ],
+     "name": "sqlite_autoindex_assurance_outbox_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "consumer_name",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "processed_event_id",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "event_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "aggregate_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "aggregate_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "1",
+     "name": "sequence_num",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "occurred_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "processed_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "consumer_name"
+      },
+      {
+       "desc": false,
+       "name": "aggregate_type"
+      },
+      {
+       "desc": false,
+       "name": "aggregate_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_proc_ev_agg",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "assurance_processed_events",
+   "pk": [
+    "consumer_name",
+    "processed_event_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "scope_kind",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_key",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "value",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "set_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "set_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "business_criticality",
+   "pk": [
+    "scope_kind",
+    "scope_key"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "scope_kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_key",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "old_value",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "new_value",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "changed_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "changed_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "scope_kind"
+      },
+      {
+       "desc": false,
+       "name": "scope_key"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_bc_audit_scope",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "business_criticality_audit",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "session_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "role",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "content",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "sources_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "ai_meta_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "session_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "chat_sessions"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "session_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_chat_msg_session",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "chat_messages",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "username",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "chat_sessions",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "policy_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_value",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "justification",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "compensating_controls",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "owner",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'pending'",
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "approved_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "approved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "expires_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "policy_id"
+      },
+      {
+       "desc": false,
+       "name": "status"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_cexc_policy",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "compliance_exceptions",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "scored_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "score",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "findings_crit",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "findings_high",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "findings_med",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "cve_critical",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "cve_high",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "technical_score",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "architecture_score",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "system_score",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "coverage_pct",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "scored_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_scores_device_time",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_scores_device_id",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "scored_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_scores_site_time",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "compliance_scores",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "policy_id",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_type",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_value",
+     "notnull": true,
+     "pk": 3,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "option_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "owner",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "planned_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "approved_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "approved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "executed_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "executed_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "compliance_treatments",
+   "pk": [
+    "policy_id",
+    "scope_type",
+    "scope_value"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "detected_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "prev_config_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "curr_config_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "diff_text",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "affected_sections",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "curr_config_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "configs"
+    },
+    {
+     "columns": [
+      "prev_config_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "configs"
+    },
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [],
+   "name": "config_diffs",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "config_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "content_checksum",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "observed_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "observed_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_cfgobs_dev",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "config_observations",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "collected_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "running_config",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "show_version",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "show_trunk",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "show_vlan",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "show_stp",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "checksum",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "extra_shows",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "observed_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "content_checksum",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "collected_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_configs_device",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_configs_device_id",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "configs",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "device_id",
+      "checksum"
+     ],
+     "name": "sqlite_autoindex_configs_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "connector",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "action",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "started_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "finished_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "items_fetched",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "items_matched",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "details_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "error",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "actor",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "connector"
+      },
+      {
+       "desc": true,
+       "name": "started_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_conn_runs_connector",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "connector_sync_runs",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "cve_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "cvss_score",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "cvss_vector",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "description",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "advisory_url",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "detected_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "ios_version",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "is_resolved",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": null,
+     "name": "resolved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "applicability",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "advisory_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "detected_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_cve_device",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "cve_findings",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "name",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "link_types",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "support_contact",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "declared_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "declared_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "declared_operators",
+   "pk": [
+    "name"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "name",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "role",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "declared_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "declared_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "declared_sites",
+   "pk": [
+    "name"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "previous_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "changed_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "latency_ms",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": "'icmp'",
+     "name": "source",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "changed_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_dse_device_time",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "changed_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_dse_site_time",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "device_state_events",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "ip",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "role",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "model",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "ios_version",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "serial",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'telnet'",
+     "name": "protocol",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_seen",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "is_reachable",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": null,
+     "name": "is_online",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": null,
+     "name": "ping_latency_ms",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "last_ping",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "0",
+     "name": "snmp_enabled",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": null,
+     "name": "snmp_community",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "requires_jump",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": null,
+     "name": "jump_host_hostname",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "updated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "in_service_since",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATE"
+    },
+    {
+     "default": null,
+     "name": "username",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "is_reachable"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_devices_reachable",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_devices_site",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "devices",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "hostname"
+     ],
+     "name": "sqlite_autoindex_devices_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "session_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "layer",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "command",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "variant_index",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "started_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "duration_ms",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "output_bytes",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "error",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "session_id"
+      },
+      {
+       "desc": false,
+       "name": "hostname"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_disccmd_sess",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "discovery_commands",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "session_id",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "report",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "discovery_device_reports",
+   "pk": [
+    "session_id",
+    "hostname"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "started_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "finished_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "mode",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "options",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "requested_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "progress",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "discovery_sessions",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "requested_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "commands",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "dry_run",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "save_config",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "'queued'",
+     "name": "status",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "output",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "error",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "backup_config_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "started_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "finished_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "change_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "rollback_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "SET NULL",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [],
+   "name": "edit_jobs",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "subject",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "field",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "previous",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "new",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "detected_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "'open'",
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "resolved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "subject"
+      },
+      {
+       "desc": false,
+       "name": "field"
+      },
+      {
+       "desc": false,
+       "name": "status"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_evconf_subject",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "evidence_conflicts",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "snapshot_date",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "overall_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "sites_total",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "sites_stable",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "sites_watch",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "sites_at_risk",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "sites_unknown",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "major_incidents_open",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "decisions_open",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "decisions_overdue",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "critical_exposure_count",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "applicable_cve_count",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "unsupported_assets",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "renewal_due_assets",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "compliance_score",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "knowledge_coverage",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "wan_state_summary",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_generated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_freshness",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "schema_version",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "recorded_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "executive_daily_snapshot",
+   "pk": [
+    "snapshot_date"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "source",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "external_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "host",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "ip",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'OPEN'",
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "matched_device_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "first_seen",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_seen",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "raw_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "matched_device_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_ext_alerts_device",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "source"
+      },
+      {
+       "desc": false,
+       "name": "status"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_ext_alerts_source_status",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "external_alerts",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "source",
+      "external_id"
+     ],
+     "name": "sqlite_autoindex_external_alerts_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "source",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "external_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "name",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "ip",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "role",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "raw_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "matched_device_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "synced_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "matched_device_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_ext_inv_device",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "source"
+      },
+      {
+       "desc": false,
+       "name": "kind"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_ext_inv_source_kind",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "external_inventory_items",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "source",
+      "external_id",
+      "kind"
+     ],
+     "name": "sqlite_autoindex_external_inventory_items_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "config_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "detected_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "rule_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "rule_name",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "description",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "remediation_cmd",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "llm_context",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "is_resolved",
+     "notnull": false,
+     "pk": 0,
+     "type": "BOOLEAN"
+    },
+    {
+     "default": null,
+     "name": "resolved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "config_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "configs"
+    },
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "detected_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_findings_device",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "findings",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "projection_key",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "active_incidents",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "critical_alerts",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "degraded_sites_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "acknowledged_alerts",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "total_open_alerts",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "multi_site_map_authoritative",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "projection_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_event_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "rebuilt_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "fleet_operations_projection",
+   "pk": [
+    "projection_key"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "collected_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "exporter_ip",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "src_ip",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "dst_ip",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "src_port",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "dst_port",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "protocol",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "app",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "bytes",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "packets",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "src_ip"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_flows_src",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "collected_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_flows_time",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "flows",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "scanned_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "policy_count",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "counts",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "findings",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "scanned_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_fgscan_site",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "fortigate_scans",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "host_ip",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "collected_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "1",
+     "name": "ok",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "errors",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "data",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_fgsnap_site",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "fortigate_snapshots",
+   "pk": [
+    "hostname"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "incident_id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0.0",
+     "name": "priority_score",
+     "notnull": true,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "primary_device",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'candidate'",
+     "name": "correlation_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0.5",
+     "name": "correlation_confidence",
+     "notnull": true,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "root_cause",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'unproven'",
+     "name": "root_cause_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "alert_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "projection_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_event_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "rebuilt_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "status"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_inc_proj_site_status",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "incident_projection",
+   "pk": [
+    "incident_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "incident_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "timestamp",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "source",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "event",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "state_transition",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evidence",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "1.0",
+     "name": "confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "incident_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "operational_incidents"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "incident_id"
+      },
+      {
+       "desc": false,
+       "name": "timestamp"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_inctime_inc_time",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "incident_timeline",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "fingerprint",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "subject",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "details",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "action",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "detected_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_seen_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "resolved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "handled_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "handled_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "notified_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "status"
+      },
+      {
+       "desc": false,
+       "name": "site"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_inv_drift_status",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "inventory_drift",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "fingerprint"
+     ],
+     "name": "sqlite_autoindex_inventory_drift_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "job_name",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "owner",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "acquired_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "heartbeat_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "expires_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_started_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_finished_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_status",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_error",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_success_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_failure_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "runs",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "overlaps_skipped",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "job_leases",
+   "pk": [
+    "job_name"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "gap_key",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "code",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "subject",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "layer",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "message",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "impact",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "first_seen",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "last_seen",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "resolved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "resolved_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_kgaps_site",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "knowledge_gaps",
+   "pk": [
+    "gap_key"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "scope_kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "key",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "dates",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_label",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_url",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "retrieved_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "entered_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "imported_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "scope_kind"
+      },
+      {
+       "desc": false,
+       "name": "key"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_lcentries_key",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "lifecycle_entries",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "notification_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "entity_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "channel",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "recipient",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "subject",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "error_message",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "sent_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "event_type",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "event_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "entity_id"
+      },
+      {
+       "desc": false,
+       "name": "sent_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_notif_audit_entity",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "notification_audit_log",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "name",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_value",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "min_severity",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "channels_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "30",
+     "name": "dedup_window_minutes",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "allow_quiet_hours_override",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "1",
+     "name": "active",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "events_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "provider",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "notification_policies",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "fingerprint",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "device_hostname",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "device_role",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "finding_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "target",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "description",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_severity",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "operational_priority",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "priority_score",
+     "notnull": true,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "priority_components_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'OPEN'",
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evidence_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evidence_timestamp",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "evidence_freshness",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site_trust",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "eligibility_reason",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "suppression_reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "suppression_note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "suppressed_until",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "first_seen",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "last_seen",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "1",
+     "name": "occurrence_count",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "acknowledged_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "acknowledged_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "acknowledged_note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "resolved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "resolved_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "resolution_reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "resolution_note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "blast_radius_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "change_correlation_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evidence_payload_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "incident_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "updated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "verification_source",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "notified_mail",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "notified_teams",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "incident_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opalert_incident",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "fingerprint"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opalert_fingerprint",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "operational_priority"
+      },
+      {
+       "desc": false,
+       "name": "status"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opalert_prio_status",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "status"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opalert_site_status",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operational_alerts",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "fingerprint"
+     ],
+     "name": "sqlite_autoindex_operational_alerts_2"
+    }
+   ]
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "entity_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "entity_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "action",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "actor",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "previous_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "new_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "timestamp",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "entity_type"
+      },
+      {
+       "desc": false,
+       "name": "entity_id"
+      },
+      {
+       "desc": false,
+       "name": "timestamp"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opaudit_ent",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operational_audit_log",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "entity_key",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "event_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_transition_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "last_observed_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "1",
+     "name": "observation_count",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "evidence_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opstate_site",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operational_entity_states",
+   "pk": [
+    "entity_key"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "event_key",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "event_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "previous_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "current_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "transition_time",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": "1.0",
+     "name": "confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "evidence_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "event_type"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opev_type",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "transition_time"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opev_site_time",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "event_key"
+      },
+      {
+       "desc": false,
+       "name": "transition_time"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opev_key_time",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operational_events",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "incident_number",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'OPEN'",
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0.0",
+     "name": "priority_score",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "primary_device",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "owner",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "resolved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "resolution_reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "resolution_summary",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "scope_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "llm_summary",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'candidate'",
+     "name": "correlation_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0.5",
+     "name": "correlation_confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "correlation_reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "root_cause",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'unproven'",
+     "name": "root_cause_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "status"
+      },
+      {
+       "desc": false,
+       "name": "severity"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opinc_status_sev",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "status"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opinc_site_status",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operational_incidents",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "incident_number"
+     ],
+     "name": "sqlite_autoindex_operational_incidents_2"
+    }
+   ]
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "name",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "owner",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "expires_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "operational_locks",
+   "pk": [
+    "name"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "trigger",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "started_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "finished_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "sites_total",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "sites_ok",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "sites_failed",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "legacy_ingested",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "duration_ms",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "errors_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "started_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_oprun_started",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operational_runs",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evaluated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "payload_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "operational_site_snapshots",
+   "pk": [
+    "site"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "scenario_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "hostname",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "device_role",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "observation_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "target",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "previous_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "current_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'MEDIUM'",
+     "name": "severity",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'confirmed'",
+     "name": "evidence_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'fresh'",
+     "name": "evidence_freshness",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'synthetic_test'",
+     "name": "source",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "1",
+     "name": "synthetic",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "evidence_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "observed_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_opsynth_site",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operational_synthetic_observations",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "site",
+      "hostname",
+      "observation_type",
+      "target"
+     ],
+     "name": "sqlite_autoindex_operational_synthetic_observations_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "incident_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "alert_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "ticket_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "target",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "recipient_email",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "subject",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "body_preview",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'OPEN'",
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "created_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "provider",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "provider_source",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "body",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "delivery_state",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "delivery_mode",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "send_attempts",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "last_attempt_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "sent_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "failure_reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "dedup_key",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "external_reference",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "external_status",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "followup_sent_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "resolved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "closed_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "alert_id"
+     ],
+     "on_delete": "SET NULL",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "operational_alerts"
+    },
+    {
+     "columns": [
+      "incident_id"
+     ],
+     "on_delete": "SET NULL",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "operational_incidents"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "dedup_key"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_optick_dedup",
+     "unique": true,
+     "where": "dedup_key IS NOT NULL"
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "alert_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_optick_alt",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "incident_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_optick_inc",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operational_tickets",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "operator",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "starts_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "ends_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "description",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "reference",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "declared_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "declared_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "cancelled_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "cancelled_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "cancel_reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "ends_at"
+      },
+      {
+       "desc": false,
+       "name": "starts_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_maintenance_window",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "operator_maintenances",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "fingerprint",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "headline",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "impact_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "1",
+     "name": "consecutive",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "clear_cycles",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "alert_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "first_seen_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_seen_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "outage_tracker",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "site",
+      "fingerprint"
+     ],
+     "name": "sqlite_autoindex_outage_tracker_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "policy_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "policy_id"
+      },
+      {
+       "desc": false,
+       "name": "at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_peh_dev_pol",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "policy_evaluation_history",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "policy_id",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "policy_version",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "evaluator_version",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "config_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "stale",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "details",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "state_since",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "evaluated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [],
+   "name": "policy_evaluations",
+   "pk": [
+    "device_id",
+    "policy_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "advisory_id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "os_family",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "payload",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "retrieved_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "psirt_advisories",
+   "pk": [
+    "advisory_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "ran_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "table_name",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "rows_deleted",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "cutoff",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "error",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "seconds",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "ran_at"
+      },
+      {
+       "desc": false,
+       "name": "table_name"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_retention_runs_time",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "retention_runs",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "version",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "description",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "checksum",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "applied_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "schema_migrations",
+   "pk": [
+    "version"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "os",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "os_version",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "kind",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "function",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "owner",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "notes",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'ACTIVE'",
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "decommissioned_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "decommissioned_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "decommission_reason",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "updated_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "server_profiles",
+   "pk": [
+    "device_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "token",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "username",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "role",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "expires_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "sessions",
+   "pk": [
+    "token"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "site",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "trust_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "governing_coverage",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "'observed'",
+     "name": "campus_topology_state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "open_alerts_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "acknowledged_alerts_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "suppressed_alerts_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "active_incidents_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "critical_alerts_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "projection_json",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_event_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "rebuilt_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "site_assurance_projection",
+   "pk": [
+    "site"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "interface_name",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "CURRENT_TIMESTAMP",
+     "name": "collected_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "in_bps",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "out_bps",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "in_errors",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "out_errors",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "oper_status",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "cpu_pct",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "mem_pct",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "CASCADE",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "interface_name"
+      },
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_snmp_iface_device",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      },
+      {
+       "desc": false,
+       "name": "collected_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_snmp_device_time",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "snmp_metrics",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "username",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "password_hash",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "'viewer'",
+     "name": "role",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "1",
+     "name": "active",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "created_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "last_login",
+     "notnull": false,
+     "pk": 0,
+     "type": "DATETIME"
+    },
+    {
+     "default": null,
+     "name": "persona",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "users",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "username"
+     ],
+     "name": "sqlite_autoindex_users_1"
+    }
+   ]
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "subject_kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "subject_key",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "verdict",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "note",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evidence_json",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "actor",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "actor_role",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "validated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "subject_kind"
+      },
+      {
+       "desc": false,
+       "name": "subject_key"
+      },
+      {
+       "desc": false,
+       "name": "validated_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_validation_subject",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "validation_records",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "username",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "view",
+     "notnull": true,
+     "pk": 2,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "level",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "granted_by",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "granted_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "view_grants",
+   "pk": [
+    "username",
+    "view"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "operator",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "target",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_ip",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "1",
+     "name": "enabled",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "operator"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_wan_links_uniq",
+     "unique": true,
+     "where": null
+    }
+   ],
+   "name": "wan_links",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": true,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "probed_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "site",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "operator",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "target",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "latency_ms",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "jitter_ms",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "loss_pct",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "up",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "source_ip",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "path_hops",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "path_fingerprint",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "observed_operator",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "path_mismatch",
+     "notnull": false,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "probe_source",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "iface",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "provider",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "provider_source",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "provider_confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "probe_source"
+      },
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "operator"
+      },
+      {
+       "desc": false,
+       "name": "id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_wan_src",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_wan_site",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "site"
+      },
+      {
+       "desc": false,
+       "name": "operator"
+      },
+      {
+       "desc": true,
+       "name": "probed_at"
+      },
+      {
+       "desc": true,
+       "name": "id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_wan_site_op_probed",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "wan_probes",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "item_id",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 2,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "applicability",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "confidence",
+     "notnull": false,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "match_level",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "reasons",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "conditions",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "technical_priority",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "operational_priority",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "executive_priority",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "business_impact",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "priority_factors",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "decision_class",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "decision_type",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evaluated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    },
+    {
+     "columns": [
+      "item_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "watch_items"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "decision_class"
+      },
+      {
+       "desc": false,
+       "name": "executive_priority"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_watch_assess_decision",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_watch_assess_device",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "watch_assessments",
+   "pk": [
+    "item_id",
+    "device_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "item_id",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 2,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "match_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "match_confidence",
+     "notnull": true,
+     "pk": 0,
+     "type": "REAL"
+    },
+    {
+     "default": null,
+     "name": "match_evidence",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "applicability",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evaluated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    },
+    {
+     "columns": [
+      "item_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "watch_items"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "device_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_watch_matches_device",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "watch_asset_matches",
+   "pk": [
+    "item_id",
+    "device_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "item_id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "outcome",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "summary",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "assets_evaluated",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "confirmed",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "possible",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "not_applicable",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "unknown",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "not_evaluated",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "superseded_by",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evaluated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "item_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "watch_items"
+    }
+   ],
+   "indexes": [],
+   "name": "watch_item_outcomes",
+   "pk": [
+    "item_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "external_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "kind",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "vendor",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "product_family",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "product_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "title",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "summary",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "published_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "updated_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "cve_ids",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "severity",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "url",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "content_hash",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "first_seen",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_seen",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "payload",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "advisory_id",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "source_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "watch_sources"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "advisory_id"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_watch_items_advisory",
+     "unique": false,
+     "where": null
+    },
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "source_id"
+      },
+      {
+       "desc": true,
+       "name": "last_seen"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_watch_items_source_seen",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "watch_items",
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "columns": [
+      "source_id",
+      "external_id"
+     ],
+     "name": "sqlite_autoindex_watch_items_2"
+    }
+   ]
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "item_id",
+     "notnull": true,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "device_id",
+     "notnull": true,
+     "pk": 2,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "state",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "factors",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "executive_action",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "rationale",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "evaluated_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "device_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "devices"
+    },
+    {
+     "columns": [
+      "item_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "watch_items"
+    }
+   ],
+   "indexes": [],
+   "name": "watch_relevance",
+   "pk": [
+    "item_id",
+    "device_id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_id",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "started_at",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "finished_at",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "status",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "items_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": "0",
+     "name": "matches_count",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "mode",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "error_code",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "actor",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "source_id"
+     ],
+     "on_delete": "NO ACTION",
+     "ref_columns": [
+      "id"
+     ],
+     "ref_table": "watch_sources"
+    }
+   ],
+   "indexes": [
+    {
+     "columns": [
+      {
+       "desc": false,
+       "name": "source_id"
+      },
+      {
+       "desc": true,
+       "name": "started_at"
+      }
+     ],
+     "has_expression": false,
+     "name": "idx_watch_runs_source_time",
+     "unique": false,
+     "where": null
+    }
+   ],
+   "name": "watch_runs",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  },
+  {
+   "autoincrement": false,
+   "columns": [
+    {
+     "default": null,
+     "name": "id",
+     "notnull": false,
+     "pk": 1,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "source_type",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "url",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "mode",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": "0",
+     "name": "enabled",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "ttl_hours",
+     "notnull": true,
+     "pk": 0,
+     "type": "INTEGER"
+    },
+    {
+     "default": null,
+     "name": "parser_version",
+     "notnull": true,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_success",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_failure",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_item_date",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    },
+    {
+     "default": null,
+     "name": "last_error",
+     "notnull": false,
+     "pk": 0,
+     "type": "TEXT"
+    }
+   ],
+   "foreign_keys": [],
+   "indexes": [],
+   "name": "watch_sources",
+   "pk": [
+    "id"
+   ],
+   "uniques": []
+  }
+ ],
+ "timestamp_policy": "local-naive lexical text; no timezone conversion"
+}

@@ -1,0 +1,9 @@
+Gateway of last resort is 10.68.0.254 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 10.68.0.254
+      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
+C        10.68.40.0/24 is directly connected, Vlan40
+L        10.68.40.2/32 is directly connected, Vlan40
+O        10.68.60.0/24 
+           [110/2] via 10.68.40.9, 00:00:10, Vlan40
+B        10.200.0.0/16 [20/0] via 10.68.40.99, 01:02:03

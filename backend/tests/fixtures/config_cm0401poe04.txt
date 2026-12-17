@@ -1,0 +1,40 @@
+! Fixture — relatively clean PoE switch (C2960X, IOS 15.2(7)E2)
+version 15.2
+service password-encryption
+!
+hostname CM0401PoE04
+!
+enable secret 5 $1$xxxx
+!
+no ip http server
+no ip http secure-server
+!
+snmp-server community CFAO_RO RO 99
+!
+vlan 9
+ name MGMT
+!
+interface Vlan9
+ ip address 10.68.0.244 255.255.255.0
+!
+interface GigabitEthernet1/0/1
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/24
+ switchport mode trunk
+ switchport trunk allowed vlan 9,20,30
+ switchport trunk pruning vlan 2-1000
+!
+line vty 0 4
+ login local
+ transport input ssh
+ access-class MGMT-ACL in
+!
+ip access-list standard MGMT-ACL
+ permit 10.68.0.0 0.0.0.255
+!
+spanning-tree mode rapid-pvst
+!
+end

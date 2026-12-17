@@ -1,0 +1,15 @@
+# NAICA — Datasource Prometheus provisionnée automatiquement.
+# Grafana lit ce fichier au démarrage : aucune configuration manuelle nécessaire.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus NAICA
+    uid: naica-prometheus
+    type: prometheus
+    access: proxy
+    # Nom du service Prometheus dans docker-compose (réseau interne)
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 30s

@@ -1,0 +1,262 @@
+{
+ "schema": "naica.lifecycle.curated/1",
+ "description": "Curated Cisco lifecycle table. Every entry carries its own provenance. A key absent from this table means UNKNOWN, never 'supported' and never 'end of life'. Hardware (PID) entries are intentionally empty: they must come from a Cisco EoX/portal export (customer_export provider) or be added here with a bulletin URL.",
+ "software_trains": [
+  {
+   "key": "iosxe 16.12",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2021-02-17",
+    "end_of_software_maintenance": "2022-02-17",
+    "end_of_security_support": "2022-08-18",
+    "last_date_of_support": "2026-02-28"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.2",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2021-01-15",
+    "end_of_software_maintenance": "2021-07-15",
+    "end_of_security_support": "2021-07-15",
+    "last_date_of_support": "2026-01-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.3",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2022-03-31",
+    "end_of_software_maintenance": "2023-03-31",
+    "end_of_security_support": "2023-09-30",
+    "last_date_of_support": "2027-03-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.4",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2021-07-30",
+    "end_of_software_maintenance": "2022-01-28",
+    "end_of_security_support": "2022-01-28",
+    "last_date_of_support": "2026-07-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.5",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2021-11-29",
+    "end_of_software_maintenance": "2022-05-30",
+    "end_of_security_support": "2022-05-30",
+    "last_date_of_support": "2026-11-30"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.6",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2023-04-01",
+    "end_of_software_maintenance": "2024-03-31",
+    "end_of_security_support": "2024-09-30",
+    "last_date_of_support": "2026-03-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.7",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2022-07-30",
+    "end_of_software_maintenance": "2023-01-30",
+    "end_of_security_support": "2023-01-30",
+    "last_date_of_support": "2027-07-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.8",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2022-11-29",
+    "end_of_software_maintenance": "2023-05-30",
+    "end_of_security_support": "2023-05-30",
+    "last_date_of_support": "2027-11-30"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.9",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2024-03-30",
+    "end_of_software_maintenance": "2025-03-30",
+    "end_of_security_support": "2026-09-30",
+    "last_date_of_support": "2027-03-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.10",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2023-07-05",
+    "end_of_software_maintenance": "2024-01-03",
+    "end_of_security_support": "2024-01-03",
+    "last_date_of_support": "2026-07-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.11",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2023-11-14",
+    "end_of_software_maintenance": "2024-05-14",
+    "end_of_security_support": "2024-05-14",
+    "last_date_of_support": "2026-11-30"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.12",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2025-03-30",
+    "end_of_software_maintenance": "2026-03-30",
+    "end_of_security_support": "2027-09-30",
+    "last_date_of_support": "2028-03-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.13",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2024-06-30",
+    "end_of_software_maintenance": "2024-12-31",
+    "end_of_security_support": "2024-12-31",
+    "last_date_of_support": "2027-07-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.14",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2024-11-30",
+    "end_of_software_maintenance": "2025-05-31",
+    "end_of_security_support": "2025-05-31",
+    "last_date_of_support": "2027-11-30"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.15",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2026-03-30",
+    "end_of_software_maintenance": "2027-03-30",
+    "end_of_security_support": "2028-09-30",
+    "last_date_of_support": "2029-03-31"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.16",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2025-07-15",
+    "end_of_software_maintenance": "2026-01-13",
+    "end_of_security_support": "2026-01-13",
+    "last_date_of_support": "2028-06-30"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  },
+  {
+   "key": "iosxe 17.17",
+   "scope": "train",
+   "dates": {
+    "end_of_sale": "2026-01-30",
+    "end_of_software_maintenance": "2026-07-30",
+    "end_of_security_support": "2026-07-30",
+    "last_date_of_support": "2029-01-30"
+   },
+   "source_url": "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html",
+   "retrieved_at": "2026-09-25",
+   "confidence": 0.7,
+   "entered_by": "migration of analyze/lifecycle.py::_IOS_XE_EOL",
+   "note": "Bulletin-specific URL was not recorded in the legacy table; verify against the Cisco EoL bulletin for this train."
+  }
+ ],
+ "hardware": []
+}

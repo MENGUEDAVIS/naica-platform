@@ -1,0 +1,282 @@
+# NAICA — Modèle de configuration (SANS SECRETS)
+# Copier ce fichier en config/settings.yaml sur le SERVEUR et compléter.
+# Les mots de passe/secrets se saisissent depuis la page Paramètres (chiffrés dans le
+# coffre Fernet) ou via la référence VAULT:<clé>. Ne jamais mettre de secret en clair.
+
+naica:
+  version: '2.0'
+  data_dir: data/
+  log_dir: logs/
+  log_level: INFO
+
+collection:
+  ping_interval_minutes: 2      # détection connectivité IP (UP/DOWN)
+  config_interval_hours: 6
+  snmp_interval_minutes: 5
+  telnet_timeout_seconds: 30
+  retry_attempts: 3
+  retry_delay_seconds: 10
+  # Dans le processus de l'API le code plafonne à 2 (GIL Paramiko). 8 fige l'interface.
+  max_parallel_workers: 2
+
+schedule:
+  auto_collect: false
+  # Rapports d'activité : journalier, hebdomadaire et mensuel (voir section `reports`)
+  daily_report_enabled: false     # PRODUCTION INITIALE : envois automatiques désactivés (voir `deployment`)
+  daily_report_time: '07:00'
+  weekly_report_enabled: false
+  weekly_report_day: monday
+  weekly_report_time: '08:00'
+  monthly_report_enabled: false
+  monthly_report_day: 1           # jour du mois (1-28)
+  monthly_report_time: '08:30'
+  line_weather_times: []          # météo des lignes par e-mail/Teams : désactivée (voir deployment.external_effects)
+  opennms_sync_minutes: 15
+  wan_probe_minutes: 5          # PLANCHER SÛR = 5 : chaque passage ouvre une session FortiOS (login/logout) par FortiGate
+
+reports:
+  # Une section par périodicité. `period_days` = fenêtre d'agrégation des données,
+  # `enabled` = génération planifiée (la génération manuelle depuis l'UI reste possible).
+  daily:
+    period_days: 1
+    include_llm_summary: false   # IA distante interdite au déploiement initial (profil A)
+    output_dir: data/reports
+    enabled: true
+  weekly:
+    period_days: 7
+    include_llm_summary: false   # IA distante interdite au déploiement initial (profil A)
+    output_dir: data/reports
+    enabled: true
+  monthly:
+    period_days: 30
+    include_llm_summary: false   # IA distante interdite au déploiement initial (profil A)
+    output_dir: data/reports
+    enabled: true
+  # Envoi planifié des rapports PAR PUBLIC (opérateur / responsable IT / direction / auditeur).
+  # TOUT EST DÉSACTIVÉ PAR DÉFAUT et indépendant du rapport d'activité ci-dessus (inchangé).
+  # Un public activé sans destinataire valide n'envoie RIEN (erreur journalisée). Aucun repli sur
+  # recipients_* ni sur l'expéditeur. Pas de ticket GLPI pour ces rapports.
+  scheduled_audience_defaults:
+    recipients: []                  # groupe générique explicite, utilisé si le public n'a pas de liste propre
+  scheduled_audiences:
+    operator:   {enabled: false, schedule: weekly,  recipients: [], sites: [], include_ai: false, format: pdf}
+    it_manager: {enabled: false, schedule: weekly,  recipients: [], sites: [], include_ai: false, format: pdf}
+    management: {enabled: false, schedule: monthly, recipients: [], sites: [], include_ai: false, format: pdf}
+    auditor:    {enabled: false, schedule: monthly, recipients: [], sites: [], include_ai: false, format: pdf}
+    # time: '08:15'  # facultatif par public ; défaut = heure du rapport historique de la période
+
+ollama:
+  # Défaut strictement local : http://localhost:11434 (ou http://host.docker.internal:11434 sous Docker).
+  # ATTENTION frontière de données : https://ollama.com est un service DISTANT (le contexte NAICA,
+  # secrets/configurations expurgés, quitte le réseau). Le mode est affiché dans Paramètres.
+  base_url: http://localhost:11434  # Docker : http://host.docker.internal:11434 ; distant : https://ollama.com
+  api_key: ''                       # requis uniquement en mode distant ('VAULT:ollama_api_key', jamais en clair)
+  model: qwen2.5-coder:7b
+  temperature: 0.1
+  max_tokens: 1024
+  enabled: true
+  analyze_roles: ['all']
+
+assistant:
+  enabled: true
+  use_llm: true
+  strict_grounding: true
+  max_tokens: 800
+
+cisco_psirt:
+  client_id: ''                     # à renseigner sur le serveur (ou via le vault)
+  client_secret: 'VAULT:psirt_secret'
+  cache_hours: 24
+  min_cvss_score: 7.0
+
+snmp:
+  version: 2c
+  port: 161
+  timeout: 5
+  retries: 3
+
+fortigate:
+  enabled: false
+  scheme: https
+  port: 11443
+  username: admin
+  password: 'VAULT:fortigate_pass'
+  token: ''
+  verify_tls: false
+  timeout: 10
+
+flows:
+  enabled: false
+  listen_host: 0.0.0.0
+  listen_port: 2055
+  flush_interval_seconds: 30
+  retention_days: 7
+
+opennms:
+  base_url: http://<ip-opennms>:8980/opennms
+  api_path: /api/v2
+  username: ''
+  password: 'VAULT:opennms_pass'
+
+# Sonde météo WAN (anti SD-WAN)
+# Si le serveur a 2 cartes (une par underlay MTN/Orange), renseigner source_by_operator
+# avec l'IP locale de chaque carte — les pings sortent alors par le bon chemin.
+# Sinon, le traceroute détecte les désaccords de chemin (path_mismatch).
+wan_probe:
+  traceroute: false
+  icmp_fallback: false
+  icmp_fallback_per_link: true   # repli ICMP PAR LIEN sans observation FortiGate valide (jamais global)
+  fortigate_enrich: true
+  fortigate_max: 16
+  fortigate_workers: 8
+  source_by_operator:
+    ISP1: ''      # ex. 192.0.2.50  (IP de la carte côté ISP1)
+    ISP2: ''      # ex. 198.51.100.50  (IP de la carte côté ISP2)
+
+notifications:
+  mail:
+    smtp_host: 'smtp.example.local'   # serveur relais SMTP
+    smtp_port: 25
+    smtp_tls: false                   # passer à true avec STARTTLS si supporté
+    from_addr: 'naica@example.local'
+    from_name: 'NAICA'
+    username: ''                      # relais ouvert : ni user ni mot de passe
+    password: ''
+    # Destinataires (alertes sécurité, sites/liens WAN down, PDF des analyses, synthèse hebdo).
+    # Modifiable depuis la page Paramètres → Notifications e-mail.
+    recipients_critical: []
+    recipients_daily: []
+    recipients_weekly: []
+  # Ticket GLPI via collector e-mail (mail → ticket)
+  glpi:
+    enabled: true
+    ticket_email: ''                      # adresse du collecteur GLPI (obligatoire pour les tickets ; aucune valeur par défaut)
+    auto_ticket_monthly: false            # ticket AUTOMATIQUE du rapport mensuel (désactivé par défaut)
+  teams:
+    webhook_url: ''
+    enabled: false
+    min_severity: HAUTE
+
+grafana:
+  base_url: http://<ip-grafana>:3000
+  simpleJSON_port: 8000
+
+# Nom de l'organisation affiché dans les rapports, la cartographie et les exports CEF.
+organization: 'NAICA'
+
+# Rôle des sites (affiché sur la cartographie). Optionnel : un site absent n'a pas de rôle affiché.
+# Aucune valeur n'est codée en dur dans l'application.
+site_roles: {}
+  # HQ: HQ
+  # Branch-1: Agence
+
+ui:
+  port: 8080          # port INTERNE au conteneur ; l'exposition se fait via docker-compose
+  host: 0.0.0.0
+  username: admin     # nom du compte administrateur initial
+  # Secret administrateur d'initialisation (utilisé UNIQUEMENT au premier amorçage si la base est vide)
+  # Précédence : variable NAICA_BOOTSTRAP_ADMIN_PASSWORD ou référence Vault ci-dessous.
+  # Si absent, aucun compte n'est créé (fail-closed, jamais de mot de passe faible par défaut).
+  password: 'VAULT:bootstrap_admin_password'
+
+scoring:
+  weights:
+    CRITIQUE: 15
+    HAUTE: 8
+    MOYENNE: 3
+  cve_cvss_critical_penalty: 20
+  cve_cvss_high_penalty: 10
+
+# --- Billetterie Helpdesk (RC2) : collecteur GLPI par courriel, AUCUNE API GLPI, aucune clôture externe -------------
+# Précédence du destinataire : env NAICA_GLPI_TICKET_EMAIL > ticketing.routing[<fournisseur>] > ticketing.recipient
+# > notifications.glpi.ticket_email. Aucune adresse de production n'est présente dans le code : sans destinataire,
+# la création de ticket échoue proprement (HTTP 422) et rien n'est envoyé.
+ticketing:
+  enabled: false
+  delivery_mode: mock          # smtp | mock — réglage de DÉPLOIEMENT (env NAICA_TICKETING_DELIVERY), jamais une option de requête
+  recipient: ''                # file Helpdesk générique (fournisseur inconnu ou plusieurs fournisseurs)
+  routing: {}                  # ex. {MTN: 'noc-mtn@exemple.tld', Orange: 'noc-orange@exemple.tld'}
+  max_attempts: 4              # tentatives automatiques de livraison (puis relance opérateur explicite)
+  followup_on_resolution: false  # message de suivi marqué à la résolution locale (n'est PAS une clôture GLPI)
+  console_base_url: ''         # ex. https://naica.exemple.tld — lien console dans le ticket (omis si vide)
+  auto_create:
+    enabled: false             # ticket AUTOMATIQUE sur incident canonique : DÉSACTIVÉ par défaut
+    allowed_types: [wan_incident]   # wan_incident | site_outage
+    allow_candidate: false     # corrélation « candidate » refusée par défaut
+    allow_limited_sites: false # site à connaissance LIMITED/UNKNOWN refusé par défaut
+
+# --- Moteur opérationnel : seuils WAN (valeurs sûres hors ligne ; seuils réels CFAO = LIVE_VALIDATION_REQUIRED) -------
+operational:
+  wan:
+    down_confirm_observations: 2
+    up_confirm_observations: 2
+    degraded_confirm_observations: 3
+    alert_on_degraded: false          # une dégradation confirmée devient une alerte MOYENNE seulement si true
+    auto_resolve_on_recovery: true    # un rétablissement CONFIRMÉ résout l'alerte (preuve positive, auditée)
+
+# --- Profil de déploiement RC2 : SÛR PAR DÉFAUT (voir docs/deployment/rc2-runtime-profile.md) ---------------------
+# Un effet externe (e-mail, Teams, ticket GLPI, IA distante) n'existe que s'il est ACTIVÉ ICI, explicitement.
+# L'absence d'une variable d'environnement (NAICA_*_DELIVERY=mock) ne suffit JAMAIS à déclencher un effet réel.
+deployment:
+  ai_profile: A                  # A = IA désactivée (repli déterministe) · B = IA activée (approbation CFAO requise)
+  jobs:                          # défauts = matrice RUNTIME_PROFILE de naica/deploy_policy.py
+    fleet_ping: true
+    snmp_poll: true
+    wan_probe: true              # cadence plancher 5 min ; sessions FortiOS seulement si fortigate.allow_password_auth
+    opennms_sync: false
+    auto_collect: false
+    netflow_collector: false
+    outbox_worker: true          # démarrage contrôlé (NAICA_RUNTIME_ENABLED=0 pour l'arrêter)
+    operational_evaluator: true
+    cleanup: true
+    wal_checkpoint: true
+  external_effects:              # TOUT est faux par défaut ; chaque activation est une décision écrite
+    reports_mail: false
+    line_weather_mail: false
+    line_weather_teams: false
+    glpi_monthly_ticket: false
+    notifications_live: false
+    ticketing_live: false
+    remote_ai: false
+
+# Rétention centralisée (naica.retention). Valeurs par défaut ci-dessous ; purge quotidienne par lots.
+# Hors périmètre (jamais purgés sans rollup préalable) : compliance_scores, policy_evaluation_history,
+# audit opérationnel, outbox, alerts, cve_findings, configs.
+executive_governance:
+  # Politique INTERNE à approuver localement ; ce seuil n'est pas une norme constructeur.
+  renewal_wave_threshold: 10
+
+retention:
+  wan_raw_days: 7
+  snmp_raw_days: 14
+  flows_raw_hours: 72
+  config_observations_days: 90
+  operational_events_days: 180
+  discovery_commands_days: 30
+  fortigate_scans_days: 90
+  notification_audit_days: 365
+  sessions_expired_grace_days: 0
+  executive_snapshots_days: 1825
+  device_state_events_days: 90
+
+# Dérive d'inventaire (R4) : corrections AUTOMATIQUES limitées au sûr (compléter l'identité d'un FortiGate depuis son
+# instantané ; ajouter en supervision ping seule un équipement vu en CDP/LLDP). Le reste est proposé, jamais appliqué.
+inventory_drift:
+  auto_apply: true     # false = tout devient proposition (coupe-circuit)
+
+# Alerte de panne localisée (R4) : s'appuie sur le ping (2 min) et la topologie observée ; aucun réseau.
+outage_alert:
+  enabled: true
+  confirm_cycles: 2        # cycles consécutifs avant alerte (2 ≈ 4 min) : un ping manqué n'alerte pas
+  clear_cycles: 2          # cycles sans la condition avant clôture/acquittement
+  min_isolated: 2          # un seul équipement d'accès isolé seul n'alerte pas (hors cœur/distribution)
+  min_down_unlocalized: 3  # seuil des « pannes non localisables »
+
+# Veille externe (R4) : DÉSACTIVÉE par défaut. Deux verrous : ce planificateur ET l'activation de chaque source
+# (POST /api/v1/watch/sources/{id}/enable). Un bail empêche tout chevauchement d'un même travail.
+watch:
+  scheduler:
+    enabled: false
+    # jobs:
+    #   watch_fortinet: {cadence: "every 6 hours"}     # ou "daily HH:MM"
+    #   watch_cisa_kev: {enabled: false}

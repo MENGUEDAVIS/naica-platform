@@ -1,0 +1,194 @@
+name: CI / CD Quality Gate & Release
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "cli/**"
+      - "config/**"
+      - "deploy/**"
+      - ".github/workflows/**"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "cli/**"
+      - "config/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Contrôle Qualité Backend (Pytest, Hardening RBAC, Auth, GLPI, Assurance)
+  # ---------------------------------------------------------------------------
+  backend-quality:
+    name: Backend Tests & Safety Gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt -r backend/requirements-pg.txt
+          pip install pytest pytest-cov anyio httpx
+
+      - name: Initialize baseline test database
+        env:
+          PYTHONPATH: backend
+        run: |
+          mkdir -p backend/data
+          python -c "from naica.database import db; from pathlib import Path; db.DB_PATH = Path('backend/data/naica.db'); db.init_db()"
+
+      - name: Run Backend Hardening & Non-Regression Suites
+        env:
+          PYTHONPATH: backend
+          NAICA_RUNTIME_ENABLED: "0"
+          NAICA_LIVE_CONFIG_APPLY_ENABLED: "false"
+        run: |
+          pytest \
+            backend/tests/test_rbac_hardening.py \
+            backend/tests/test_auth_bootstrap.py \
+            backend/tests/test_glpi_readiness_hardening.py \
+            backend/tests/test_vault_cli_hardening.py \
+            backend/tests/test_rc2_downstream_convergence.py \
+            backend/tests/test_alert_anti_spam_and_ticketing.py \
+            backend/tests/test_assurance_event_architecture.py \
+            backend/tests/test_offline_operational_failure_injection.py \
+            backend/tests/test_rc_readiness.py \
+            backend/tests/test_rc2_report_scheduling.py \
+            backend/tests/test_assurance_workspace.py \
+            backend/tests/test_production_candidate_build.py \
+            -v
+
+  # ---------------------------------------------------------------------------
+  # 2. Contrôle Qualité Frontend (Unit Tests, TypeScript, Next.js Build)
+  # ---------------------------------------------------------------------------
+  frontend-quality:
+    name: Frontend Unit, Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Frontend Unit Tests
+        working-directory: frontend
+        run: npm run test:unit
+
+      - name: Typecheck TypeScript
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Build Next.js Production Bundle
+        working-directory: frontend
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # 3. Sanity & Secrets Guard
+  # ---------------------------------------------------------------------------
+  security-sanity:
+    name: Security Sanity & Secrets Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan for committed secrets & weak defaults
+        run: |
+          echo "Vérification de l'absence de mot de passe par défaut faible..."
+          if grep -rn "password: 'naica'" backend/config/ settings*.yaml 2>/dev/null; then
+            echo "ERREUR: Mot de passe faible 'naica' détecté dans un fichier de config !"
+            exit 1
+          fi
+          echo "Vérification des chemins d'accès sensibles..."
+          python3 -c "import re, sys; code = open('backend/api/server.py', encoding='utf-8').read(); sys.exit(1) if re.search(r'@app\.(get|post|api_route).*sites/\{site\}/assurance', code) else print('Sanity check validé avec succès.')"
+
+  # ---------------------------------------------------------------------------
+  # 4. Quality Gate Synthétique
+  # ---------------------------------------------------------------------------
+  quality-gate:
+    name: Quality Gate Final
+    needs: [backend-quality, frontend-quality, security-sanity]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Quality Gate Status
+        run: |
+          echo "=========================================================="
+          echo "QUALITY GATE NAICA : SUCCÈS"
+          echo "Toutes les exigences de sécurité et de tests sont validées."
+          echo "=========================================================="
+
+  # ---------------------------------------------------------------------------
+  # 5. Build et Publication des Images Docker (GHCR)
+  # ---------------------------------------------------------------------------
+  docker-release:
+    name: Docker Build & Push (${{ matrix.component }})
+    needs: [quality-gate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: backend
+            context: ./backend
+          - component: frontend
+            context: ./frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Normaliser le nom du propriétaire GHCR
+        id: owner
+        run: echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker Metadata (Tags & Labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.owner.outputs.value }}/naica-${{ matrix.component }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=short
+
+      - name: Build & Push Container Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}

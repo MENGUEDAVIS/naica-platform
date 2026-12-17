@@ -1,0 +1,41 @@
+{
+  "host": "10.68.0.254",
+  "errors": [],
+  "status": {"model_name": "FortiGate", "model": "FGT100F", "hostname": "FW01", "version": "v7.2.5", "serial": "FG100FTK20000001"},
+  "interfaces_config": [
+    {"name": "port1", "alias": "WAN-ORANGE (ISP1)", "type": "physical", "role": "wan", "ip": "198.51.100.146 255.255.255.252", "status": "up", "vdom": "root"},
+    {"name": "port2", "alias": "WAN-MTN (ISP2)", "type": "physical", "role": "wan", "ip": "203.0.113.102 255.255.255.252", "status": "up", "vdom": "root"},
+    {"name": "port3", "alias": "LAN-CORE", "type": "physical", "role": "lan", "ip": "10.68.0.254 255.255.255.0", "status": "up", "vdom": "root"},
+    {"name": "VLAN50", "alias": "VOIP", "type": "vlan", "role": "lan", "vlanid": 50, "interface": "port3", "ip": "10.68.50.1 255.255.255.0", "status": "up", "vdom": "root"},
+    {"name": "port4", "alias": "DMZ", "type": "physical", "role": "dmz", "ip": "172.16.10.1 255.255.255.0", "status": "up", "vdom": "root", "secondaryip": [{"id": 1, "ip": "172.16.11.1 255.255.255.0"}]},
+    {"name": "AGG1", "type": "aggregate", "role": "lan", "ip": "10.68.60.1 255.255.255.252", "member": [{"interface-name": "port5"}, {"interface-name": "port6"}], "status": "up", "vdom": "root"},
+    {"name": "port7", "alias": "HA", "type": "physical", "role": "undefined", "ip": "0.0.0.0 0.0.0.0", "status": "up", "vdom": "root"},
+    {"name": "ssl.root", "type": "tunnel", "ip": "0.0.0.0 0.0.0.0", "vdom": "root"}
+  ],
+  "interfaces_state": [
+    {"name": "port1", "ip": "198.51.100.146", "mask": 30, "link": true, "speed": 1000, "mac": "00:09:0F:09:00:01"},
+    {"name": "port2", "ip": "203.0.113.102", "mask": 30, "link": false, "speed": 0, "mac": "00:09:0F:09:00:02"},
+    {"name": "port3", "ip": "10.68.0.254", "mask": 24, "link": true, "speed": 1000, "mac": "00:09:0F:09:00:03"},
+    {"name": "VLAN50", "ip": "10.68.50.1", "mask": 24, "link": true, "mac": "00:09:0F:09:00:03"},
+    {"name": "port4", "ip": "172.16.10.1", "mask": 24, "link": true, "speed": 1000, "mac": "00:09:0F:09:00:04"}
+  ],
+  "routes": [
+    {"ip_version": 4, "type": "connect", "ip_mask": "10.68.0.0/24", "distance": 0, "metric": 0, "gateway": "0.0.0.0", "interface": "port3"},
+    {"ip_version": 4, "type": "connect", "ip_mask": "10.68.50.0/24", "distance": 0, "metric": 0, "gateway": "0.0.0.0", "interface": "VLAN50"},
+    {"ip_version": 4, "type": "static", "ip_mask": "0.0.0.0/0", "distance": 10, "metric": 0, "gateway": "198.51.100.145", "interface": "port1"},
+    {"ip_version": 4, "type": "static", "ip_mask": "0.0.0.0/0", "distance": 10, "metric": 0, "gateway": "203.0.113.101", "interface": "port2"},
+    {"ip_version": 4, "type": "static", "ip_mask": "10.68.0.0/16", "distance": 10, "metric": 0, "gateway": "10.68.0.1", "interface": "port3"},
+    {"ip_version": 4, "type": "ospf", "ip_mask": "10.200.0.0/16", "distance": 110, "metric": 20, "gateway": "10.68.0.2", "interface": "port3"},
+    {"ip_version": 6, "type": "static", "ip_mask": "::/0", "gateway": "::", "interface": "port1"}
+  ],
+  "sdwan": {"status": "enable", "zone": [{"name": "virtual-wan-link"}],
+            "members": [{"seq-num": 1, "interface": "port1", "zone": "virtual-wan-link", "gateway": "198.51.100.145", "cost": 0, "priority": 1},
+                        {"seq-num": 2, "interface": "port2", "zone": "virtual-wan-link", "gateway": "203.0.113.101", "cost": 0, "priority": 1}],
+            "health-check": [{"name": "Default_DNS", "server": "8.8.8.8", "protocol": "ping"}]},
+  "ha_peers": [{"serial_no": "FG100FTK20000002", "host_name": "FW02", "priority": 100, "primary": false},
+               {"serial_no": "FG100FTK20000001", "host_name": "FW01", "priority": 200, "primary": true}],
+  "ha_config": {"mode": "a-p", "group-name": "CFAO-HA"},
+  "arp": [{"ip": "10.68.0.1", "mac": "00:1a:2b:3c:4d:5e", "interface": "port3", "age": 12},
+          {"ip": "10.68.0.2", "mac": "00:1a:2b:3c:4d:5f", "interface": "port3", "age": 3},
+          {"ip": "10.68.50.20", "mac": "00:00:00:00:00:00", "interface": "VLAN50"}]
+}

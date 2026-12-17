@@ -1,0 +1,17 @@
+version: 1
+families:
+  - id: management-plane
+    title: "Management Plane Security"
+    objective: "Seuls des administrateurs identifiés, depuis des sources autorisées et par des protocoles chiffrés, peuvent administrer les équipements."
+  - id: layer2
+    title: "Layer 2 Protection"
+    objective: "La couche 2 résiste aux boucles, aux trunks trop permissifs et aux détournements de VLAN."
+  - id: segmentation
+    title: "Network Segmentation"
+    objective: "Les plans de gestion, de production et d'invités sont séparés de façon explicite et vérifiable."
+  - id: monitoring
+    title: "Monitoring & Logging"
+    objective: "Les événements de sécurité sont journalisés, horodatés de façon fiable et exportés."
+  - id: lifecycle
+    title: "Software / Lifecycle Exposure"
+    objective: "Les équipements exécutent des versions supportées par le constructeur et exposées à un minimum de vulnérabilités connues."

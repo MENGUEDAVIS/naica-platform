@@ -1,0 +1,23 @@
+! Fixture distribution Beach — mixed findings
+version 15.2
+!
+hostname CMASODLANET3
+!
+enable secret 5 $1$good
+!
+ip http server
+!
+snmp-server community public RO
+!
+interface GigabitEthernet0/24
+ switchport mode trunk
+ switchport trunk allowed vlan 6,30,999
+ spanning-tree portfast   ! bad on trunk
+!
+line vty 0 4
+ login local
+ transport input telnet ssh
+!
+spanning-tree mode pvst
+!
+end

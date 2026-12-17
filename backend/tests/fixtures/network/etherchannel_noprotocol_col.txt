@@ -1,0 +1,12 @@
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Ports
+------+-------------+-----------------------------------------------------------
+1      Po1(SU)       Fa0/23(P)   Fa0/24(P)

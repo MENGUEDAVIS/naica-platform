@@ -1,0 +1,110 @@
+# NAICA v2 — Déploiement de PRODUCTION (serveur Windows, Docker Desktop)
+#
+# Le serveur TIRE les images publiques depuis GHCR (aucune compilation sur place).
+# Les images (backend + frontend) sont construites ailleurs (poste dev / CI) puis poussées :
+#   docker build -t ghcr.io/<owner>/naica-backend  ./backend  && docker push …
+#   docker build -t ghcr.io/<owner>/naica-frontend ./frontend && docker push …
+# Secrets et données restent sur le serveur (volumes) — jamais dans les images.
+#
+#   1. Renseigner GHCR_OWNER (ex. menguedavis) dans .env
+#   2. Placer sur le serveur : ./config/settings.yaml, ./config/.vault_key, ./data ./logs ./forti
+#   3. Démarrer :    docker compose -f docker-compose.prod.yml up -d
+#      Mettre à jour : docker compose -f docker-compose.prod.yml pull && up -d
+#
+# Ports hôte (non standards, voir .env) : UI 18095 · API 18405 · Prometheus 19091 · Grafana 13017 · NetFlow 12055/udp
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: naica-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${NAICA_PG_DB:-naica}
+      - POSTGRES_USER=${NAICA_PG_USER:-naica}
+      - POSTGRES_PASSWORD=${NAICA_PG_PASSWORD:?Définir NAICA_PG_PASSWORD dans .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NAICA_PG_USER:-naica} -d ${NAICA_PG_DB:-naica}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: ghcr.io/${GHCR_OWNER:-menguedavis}/naica-backend:${NAICA_IMAGE_TAG:-latest}
+    container_name: naica-backend
+    restart: unless-stopped
+    pull_policy: if_not_present
+    depends_on:
+      postgres:
+        condition: service_healthy
+    cap_add:
+      - NET_RAW
+    environment:
+      # Logs Python non bufferisés : indispensable pour diagnostiquer via docker logs
+      - PYTHONUNBUFFERED=1
+      # Écriture réelle : demande approuvée exigée par défaut ; retour arrière automatique après ce délai (minutes)
+      - NAICA_REQUIRE_APPROVED_CHANGE=${NAICA_REQUIRE_APPROVED_CHANGE:-true}
+      - NAICA_REVERT_TIMER_MINUTES=${NAICA_REVERT_TIMER_MINUTES:-5}
+      - NAICA_API_HOST=0.0.0.0
+      - NAICA_API_PORT=8000
+      - NAICA_CONFIG_DIR=/app/etc/naica
+      - NAICA_DB_BACKEND=${NAICA_DB_BACKEND:-postgres}
+      - NAICA_ALLOW_PROD_POSTGRES=${NAICA_ALLOW_PROD_POSTGRES:-true}
+      - NAICA_PG_URL=postgresql+psycopg://${NAICA_PG_USER:-naica}:${NAICA_PG_PASSWORD}@postgres:5432/${NAICA_PG_DB:-naica}
+    ports:
+      - "${NAICA_BACKEND_PORT:-18405}:8000"
+      - "${NAICA_FLOW_PORT:-12055}:2055/udp"
+    volumes:
+      - ./config:/app/etc/naica
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./forti:/app/forti
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    image: ghcr.io/${GHCR_OWNER:-menguedavis}/naica-frontend:${NAICA_IMAGE_TAG:-latest}
+    container_name: naica-frontend
+    restart: unless-stopped
+    pull_policy: if_not_present
+    environment:
+      - BACKEND_URL=http://backend:8000
+    ports:
+      - "${NAICA_FRONTEND_PORT:-18095}:3000"
+    depends_on:
+      - backend
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: naica-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${NAICA_PROMETHEUS_PORT:-19091}:9090"
+    depends_on:
+      - backend
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: naica-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-naica}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      # Provisioning automatique : datasource Prometheus + tableau de bord NAICA
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "${NAICA_GRAFANA_PORT:-13017}:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres-data:
+  prometheus-data:
+  grafana-data:

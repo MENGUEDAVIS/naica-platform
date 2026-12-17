@@ -1,0 +1,25 @@
+Vlan30 - Group 30
+  State is Active
+    2 state changes, last state change 2w3d
+  Virtual IP address is 10.68.30.253
+  Active virtual MAC address is 0000.0c07.ac1e
+    Local virtual MAC address is 0000.0c07.ac1e (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.200 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 10.68.30.252, priority 100 (expires in 9.712 sec)
+  Priority 110 (configured 110)
+  Group name is "hsrp-Vl30-30" (default)
+Vlan9 - Group 9
+  State is Standby
+    1 state change, last state change 6d02h
+  Virtual IP address is 10.68.9.1
+  Active virtual MAC address is 0000.0c07.ac09
+    Local virtual MAC address is 0000.0c07.ac09 (v1 default)
+  Hello time 3 sec, hold time 10 sec
+  Preemption disabled
+  Active router is 10.68.9.2, priority 120 (expires in 7.408 sec)
+  Standby router is local
+  Priority 100 (default 100)
+  Group name is "hsrp-Vl9-9" (default)

@@ -1,0 +1,16 @@
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       * - candidate default, U - per-user static route, o - ODR
+
+Gateway of last resort is 10.68.0.254 to network 0.0.0.0
+
+     10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
+C       10.68.30.0/24 is directly connected, Vlan30
+C       10.68.9.0/24 is directly connected, Vlan9
+S       10.99.0.0/16 [1/0] via 10.68.9.254
+     172.16.0.0/24 is subnetted, 2 subnets
+C       172.16.1.0 is directly connected, Vlan5
+S       172.16.2.0 [1/0] via 10.68.9.1
+O IA    192.168.5.0/24 [110/20] via 10.68.9.9, 00:10:11, Vlan9
+                       [110/20] via 10.68.9.10, 00:10:11, Vlan9
+S*   0.0.0.0/0 [1/0] via 10.68.0.254

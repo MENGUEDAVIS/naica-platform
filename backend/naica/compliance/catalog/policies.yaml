@@ -1,0 +1,294 @@
+# Catalogue de politiques NAICA — métadonnées structurées + évaluateurs NOMMÉS et de confiance
+# (evaluators.py). Pas de DSL de code arbitraire.
+# Une politique NAICA est exécutable ; ses liens vers des contrôles de référentiel sont des
+# MAPPINGS (0..n), revus séparément (`review_status`). Ne pas confondre :
+#   - framework_mappings : contrôle d'un référentiel faisant autorité
+#   - references[kind=implementation_guidance] : guide de mise en œuvre
+#   - references[kind=vendor_recommendation]   : recommandation constructeur
+version: 1
+policies:
+  - id: NAICA-MGMT-001
+    version: 2
+    status: active
+    legacy_ids: [CIS-1.5.2]
+    family: management-plane
+    title: "Pas de Telnet sur les lignes VTY"
+    description: "Les lignes VTY ne doivent pas accepter Telnet (transport en clair)."
+    security_objective: "Empêcher l'interception des identifiants et des commandes d'administration."
+    rationale: "Telnet transmet tout en clair ; toute personne sur le chemin peut lire ou rejouer une session d'administration."
+    severity: CRITIQUE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.24", relationship: supports, confidence: medium, review_status: proposed, note: "chiffrement des flux d'administration"}
+      - {framework: ISO-27001-2022, control_id: "A.8.20", relationship: supports, confidence: medium, review_status: proposed}
+      - {framework: CIS-IOS, control_id: null, topic: "Restriction du transport sur les lignes VTY", relationship: equivalent_topic, confidence: medium, review_status: unverified, note: "section à confirmer sur le benchmark applicable"}
+      - {framework: ANSSI, control_id: null, topic: "Administration par protocoles chiffrés", relationship: related, confidence: low, review_status: unverified}
+    applicability:
+      vendors: [cisco]
+      platforms: [ios, iosxe]
+      roles: []
+      capabilities: [vty]
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+    evaluator: vty_transport_no_telnet
+    evaluator_version: "2.0"
+    remediation_strategy:
+      planner: telnet_to_ssh
+      legacy_hint: "line vty 0 4\n transport input ssh"
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — Guide de durcissement IOS", url: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/13608-21.html", source_type: vendor}
+
+  - id: NAICA-MGMT-002
+    version: 2
+    status: active
+    legacy_ids: [CIS-1.5.3]
+    family: management-plane
+    title: "Accès VTY restreint par ACL"
+    description: "Les lignes VTY appliquent une ACL entrante qui limite les sources autorisées."
+    security_objective: "Limiter les adresses pouvant tenter une session d'administration."
+    rationale: "Sans filtre de source, tout hôte atteignant l'IP de gestion peut tenter une connexion."
+    severity: CRITIQUE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.20", relationship: supports, confidence: medium, review_status: proposed}
+      - {framework: ISO-27001-2022, control_id: "A.5.15", relationship: supports, confidence: low, review_status: proposed}
+      - {framework: CIS-IOS, control_id: null, topic: "ACL d'accès sur les lignes VTY", relationship: equivalent_topic, confidence: medium, review_status: unverified}
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [], capabilities: [vty]}
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+    evaluator: vty_access_class
+    evaluator_version: "2.0"
+    remediation_strategy:
+      legacy_hint: "access-class MGMT-ACL in"
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — Guide de durcissement IOS", url: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/13608-21.html", source_type: vendor}
+
+  - id: NAICA-MGMT-003
+    version: 2
+    status: active
+    legacy_ids: [CIS-3.2.1]
+    family: management-plane
+    title: "Communauté SNMP non triviale"
+    description: "Aucune communauté SNMP « public » ou « private »."
+    security_objective: "Empêcher la lecture (ou l'écriture) SNMP avec une valeur devinable."
+    rationale: "Les communautés par défaut sont testées en premier par tout scanner ; en écriture elles permettent de modifier la configuration."
+    severity: CRITIQUE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.9", relationship: supports, confidence: low, review_status: proposed}
+      - {framework: ISO-27001-2022, control_id: "A.8.5", relationship: related, confidence: low, review_status: proposed}
+      - {framework: CIS-IOS, control_id: null, topic: "SNMP : communautés par défaut", relationship: equivalent_topic, confidence: medium, review_status: unverified}
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [], capabilities: []}
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+    evaluator: snmp_default_community
+    evaluator_version: "2.0"
+    remediation_strategy:
+      legacy_hint: "snmp-server community <NOM> RO <ACL>"
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — Guide de durcissement IOS", url: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/13608-21.html", source_type: vendor}
+
+  - id: NAICA-MGMT-004
+    version: 2
+    status: active
+    legacy_ids: [CIS-1.3.1]
+    family: management-plane
+    title: "Serveur HTTP en clair désactivé"
+    description: "Le serveur web d'administration en HTTP clair est désactivé."
+    security_objective: "Supprimer une interface d'administration non chiffrée."
+    rationale: "Le serveur HTTP clair expose une surface d'attaque supplémentaire et transmet les identifiants sans chiffrement."
+    severity: HAUTE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.24", relationship: supports, confidence: low, review_status: proposed}
+      - {framework: ISO-27001-2022, control_id: "A.8.20", relationship: supports, confidence: low, review_status: proposed}
+      - {framework: CIS-IOS, control_id: null, topic: "Désactivation du serveur HTTP", relationship: equivalent_topic, confidence: medium, review_status: unverified}
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [], capabilities: []}
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+    evaluator: http_server_disabled
+    evaluator_version: "2.0"
+    remediation_strategy:
+      legacy_hint: "no ip http server"
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — Guide de durcissement IOS", url: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/13608-21.html", source_type: vendor}
+
+  - id: NAICA-AUTH-001
+    version: 2
+    status: active
+    legacy_ids: [CIS-1.1.2]
+    family: management-plane
+    title: "Mot de passe enable protégé (enable secret)"
+    description: "Le privilège enable est protégé par « enable secret » et non par « enable password »."
+    security_objective: "Protéger l'accès privilégié par un secret haché."
+    rationale: "enable password est stocké en clair ou en chiffrement réversible."
+    severity: HAUTE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.5", relationship: supports, confidence: medium, review_status: proposed}
+      - {framework: ISO-27001-2022, control_id: "A.8.2", relationship: supports, confidence: low, review_status: proposed}
+      - {framework: CIS-IOS, control_id: null, topic: "Mot de passe enable (secret)", relationship: equivalent_topic, confidence: medium, review_status: unverified}
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [], capabilities: []}
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+    evaluator: enable_secret_only
+    evaluator_version: "2.0"
+    remediation_strategy:
+      legacy_hint: "no enable password\nenable secret <MOTDEPASSE>"
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — Guide de durcissement IOS", url: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/13608-21.html", source_type: vendor}
+
+  - id: NAICA-L2-001
+    version: 2
+    status: active
+    legacy_ids: [CIS-2.1.1]
+    family: layer2
+    title: "VLAN 1 non porté par les trunks"
+    description: "Aucun trunk ne transporte le VLAN 1 : liste de VLAN autorisés explicite et sans le VLAN 1."
+    security_objective: "Réduire la surface de propagation du VLAN par défaut et des protocoles de contrôle."
+    rationale: "Le VLAN 1 est présent partout par défaut ; le laisser sur les trunks étend un domaine de diffusion que personne n'a conçu."
+    severity: CRITIQUE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.22", relationship: supports, confidence: medium, review_status: proposed}
+      - {framework: CIS-IOS, control_id: null, topic: "VLAN 1 sur les trunks", relationship: equivalent_topic, confidence: medium, review_status: unverified}
+      - {framework: ANSSI, control_id: null, topic: "Cloisonnement des VLAN", relationship: related, confidence: low, review_status: unverified}
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [core, distribution, access, poe], capabilities: [switching]}
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+    evaluator: vlan1_not_on_trunks
+    evaluator_version: "2.0"
+    remediation_strategy:
+      planner: vlan1
+      legacy_hint: "interface <TRUNK>\n switchport trunk allowed vlan remove 1"
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — Guide de durcissement IOS", url: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/13608-21.html", source_type: vendor}
+
+  - id: NAICA-L2-002
+    version: 2
+    status: active
+    legacy_ids: [ANSSI-R12]
+    family: layer2
+    title: "Trunks avec liste de VLAN explicite"
+    description: "Chaque trunk déclare une liste de VLAN autorisés explicite (pas « all », pas de valeur par défaut implicite)."
+    security_objective: "Ne transporter sur chaque liaison que les VLAN prévus."
+    rationale: "Un trunk sans liste explicite transporte tous les VLAN existants et futurs."
+    severity: CRITIQUE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.22", relationship: supports, confidence: medium, review_status: proposed}
+      - {framework: ANSSI, control_id: null, topic: "Cloisonnement des VLAN — trunks", relationship: related, confidence: low, review_status: unverified, note: "l'ancien identifiant « ANSSI-R12 » n'est rattaché à aucun guide identifié"}
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [core, distribution, access, poe], capabilities: [switching]}
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+    evaluator: trunks_explicit_vlans
+    evaluator_version: "2.0"
+    remediation_strategy:
+      legacy_hint: "interface <TRUNK>\n switchport trunk allowed vlan <liste-explicite>"
+    references:
+      - {kind: implementation_guidance, label: "ANSSI — publications", url: "https://cyber.gouv.fr/publications", source_type: authoritative}
+
+  - id: NAICA-MGMT-005
+    version: 2
+    status: active
+    legacy_ids: [ANSSI-R15]
+    family: segmentation
+    title: "Gestion hors du VLAN 1"
+    description: "L'adresse de gestion de l'équipement n'est pas portée par le VLAN 1."
+    security_objective: "Isoler le plan de gestion dans un réseau dédié et non par défaut."
+    rationale: "Le VLAN 1 est partagé par tous les ports non configurés : y placer la gestion l'expose aux postes et aux équipements non gérés."
+    severity: MOYENNE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.22", relationship: supports, confidence: medium, review_status: proposed}
+      - {framework: ISO-27001-2022, control_id: "A.8.20", relationship: related, confidence: low, review_status: proposed}
+      - {framework: ANSSI, control_id: null, topic: "VLAN d'administration dédié", relationship: equivalent_topic, confidence: medium, review_status: unverified, note: "l'ancien identifiant « ANSSI-R15 » n'est rattaché à aucun guide identifié"}
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [core, distribution, access, poe], capabilities: [switching]}
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+      - {kind: inventory_ip, required: true}
+    evaluator: management_not_on_vlan1
+    evaluator_version: "2.0"
+    remediation_strategy:
+      planner: vlan1
+      legacy_hint: "Utiliser un VLAN de gestion dédié (à choisir selon l'architecture)"
+    references:
+      - {kind: implementation_guidance, label: "ANSSI — publications", url: "https://cyber.gouv.fr/publications", source_type: authoritative}
+
+  - id: NAICA-L2-003
+    version: 2
+    status: active
+    legacy_ids: [ISO-A.8.14]
+    family: layer2
+    title: "Spanning Tree rapide (Rapid-PVST / MST)"
+    description: "Le mode Spanning Tree est rapide (rapid-pvst, mst ou rstp)."
+    security_objective: "Limiter la durée d'une interruption L2 après un changement de topologie."
+    rationale: "PVST classique converge en dizaines de secondes."
+    severity: MOYENNE
+    framework_mappings:
+      - {framework: ISO-27001-2022, control_id: "A.8.14", relationship: related, confidence: low, review_status: needs_review, note: "contribution indirecte à la disponibilité ; l'ancien identifiant « ISO-A.8.14 » surévaluait ce lien"}
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [core, distribution, access, poe], capabilities: [switching]}
+    evidence_requirements:
+      - {kind: running_config, required: true, max_age_hours: 168}
+    evaluator: stp_rapid_mode
+    evaluator_version: "2.0"
+    remediation_strategy:
+      legacy_hint: "spanning-tree mode rapid-pvst"
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — Spanning Tree (STP)", url: "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10586-65.html", source_type: vendor}
+
+  # --- Cycle de vie / vulnérabilités : politiques INTERNES NAICA. Aucun mapping ISO/CIS n'est affirmé (aucune correspondance vérifiée). ---
+  - id: NAICA-LIFE-001
+    version: 1
+    status: active
+    family: lifecycle
+    title: "Logiciel dans une période de support de sécurité"
+    description: "La version logicielle de l'équipement est encore couverte par le support de sécurité du constructeur (jalons datés)."
+    security_objective: "Recevoir les correctifs de sécurité du constructeur."
+    rationale: "Un train sans support de sécurité ne reçoit plus de correctif, y compris pour les failles critiques."
+    severity: HAUTE
+    framework_mappings: []
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [], capabilities: []}
+    evidence_requirements:
+      - {kind: asset_identity, required: true}
+    evaluator: software_release_supported
+    evaluator_version: "1.0"
+    remediation_strategy:
+      planner: lifecycle
+      legacy_hint: "Politique interne NAICA (aucun mapping de référentiel vérifié). Absence de jalon daté = UNKNOWN."
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — End-of-Sale and End-of-Life announcements", url: "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html", source_type: vendor}
+
+  - id: NAICA-LIFE-002
+    version: 1
+    status: active
+    family: lifecycle
+    title: "Matériel dans une période de support constructeur"
+    description: "Le matériel (PID exact) n'a pas dépassé sa fin de support de sécurité / dernière date de support."
+    security_objective: "Éviter de dépendre d'un matériel sans correctif ni remplacement sous contrat."
+    rationale: "Un matériel hors support ne reçoit plus de correctifs et ne peut plus être remplacé sous garantie de service."
+    severity: HAUTE
+    framework_mappings: []
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [], capabilities: []}
+    evidence_requirements:
+      - {kind: asset_identity, required: true}
+    evaluator: hardware_supported
+    evaluator_version: "1.0"
+    remediation_strategy:
+      planner: lifecycle
+      legacy_hint: "Politique interne NAICA. Sans PID exact et sans jalon daté : UNKNOWN (lacune de connaissance), jamais FAIL."
+    references:
+      - {kind: vendor_recommendation, label: "Cisco — End-of-Sale and End-of-Life announcements", url: "https://www.cisco.com/c/en/us/products/eos-eol-notice-listing.html", source_type: vendor}
+
+  - id: NAICA-LIFE-003
+    version: 1
+    status: active
+    family: lifecycle
+    title: "Aucun avis de sécurité applicable confirmé"
+    description: "Aucun avis constructeur n'est confirmé applicable à cet équipement (release affectée et fonction exposée)."
+    security_objective: "Réduire l'exposition aux vulnérabilités connues réellement exploitables sur cet équipement."
+    rationale: "Une release listée affectée n'est exploitable que si la plate-forme et la fonction exigée sont présentes ; NAICA ne signale en échec que l'exposition confirmée."
+    severity: CRITIQUE
+    framework_mappings: []
+    applicability: {vendors: [cisco], platforms: [ios, iosxe], roles: [], capabilities: []}
+    evidence_requirements:
+      - {kind: asset_identity, required: true}
+    evaluator: no_applicable_vulnerability
+    evaluator_version: "1.0"
+    remediation_strategy:
+      planner: lifecycle
+      legacy_hint: "Politique interne NAICA. « possible » ou « inconnu » ne sont pas des échecs."
+    references:
+      - {kind: vendor_recommendation, label: "Cisco Security Advisories", url: "https://sec.cloudapps.cisco.com/security/center/publicationListing.x", source_type: vendor}

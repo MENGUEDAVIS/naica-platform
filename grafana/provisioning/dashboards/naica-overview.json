@@ -1,0 +1,244 @@
+{
+  "uid": "naica-overview",
+  "title": "NAICA — Vue d'ensemble du parc",
+  "description": "Conformité, disponibilité et qualité des liens WAN. Source : exporteur Prometheus de NAICA (/metrics).",
+  "tags": ["naica", "reseau"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-24h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Score de conformité moyen",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{ "refId": "A", "expr": "naica_compliance_avg", "datasource": { "type": "prometheus", "uid": "naica-prometheus" } }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 50 },
+              { "color": "green", "value": 80 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Équipements hors ligne",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{ "refId": "A", "expr": "naica_devices_unreachable", "datasource": { "type": "prometheus", "uid": "naica-prometheus" } }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "CVE critiques",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{ "refId": "A", "expr": "naica_cve_critical_total", "datasource": { "type": "prometheus", "uid": "naica-prometheus" } }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Alertes actives",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{ "refId": "A", "expr": "naica_alerts_active", "datasource": { "type": "prometheus", "uid": "naica-prometheus" } }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 10 },
+              { "color": "red", "value": 100 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Latence des liens WAN (ms) — par site et opérateur",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{
+        "refId": "A",
+        "expr": "naica_wan_latency_ms",
+        "legendFormat": "{{site}} · {{operator}}",
+        "datasource": { "type": "prometheus", "uid": "naica-prometheus" }
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never", "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Perte de paquets WAN (%)",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{
+        "refId": "A",
+        "expr": "naica_wan_loss_pct",
+        "legendFormat": "{{site}} · {{operator}}",
+        "datasource": { "type": "prometheus", "uid": "naica-prometheus" }
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never", "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+
+    {
+      "id": 20,
+      "type": "bargauge",
+      "title": "Score de conformité par équipement (les plus faibles d'abord)",
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 13 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{
+        "refId": "A",
+        "expr": "bottomk(15, naica_compliance_score)",
+        "legendFormat": "{{hostname}}",
+        "instant": true,
+        "datasource": { "type": "prometheus", "uid": "naica-prometheus" }
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 50 },
+              { "color": "green", "value": 80 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "displayMode": "gradient", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Non-conformités actives par sévérité",
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 13 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{
+        "refId": "A",
+        "expr": "naica_findings_total",
+        "legendFormat": "{{severity}}",
+        "datasource": { "type": "prometheus", "uid": "naica-prometheus" }
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+
+    {
+      "id": 30,
+      "type": "table",
+      "title": "Équipements actuellement hors ligne",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [{
+        "refId": "A",
+        "expr": "naica_device_up == 0",
+        "instant": true,
+        "format": "table",
+        "datasource": { "type": "prometheus", "uid": "naica-prometheus" }
+      }],
+      "transformations": [
+        { "id": "organize", "options": { "excludeByName": { "Time": true, "__name__": true, "Value": true, "job": true, "instance": true, "app": true } } }
+      ],
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true }
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Disponibilité du parc (équipements joignables)",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "naica-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(naica_device_up)", "legendFormat": "joignables", "datasource": { "type": "prometheus", "uid": "naica-prometheus" } },
+        { "refId": "B", "expr": "count(naica_device_up)", "legendFormat": "total inventorié", "datasource": { "type": "prometheus", "uid": "naica-prometheus" } }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 5, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "schema": "naica.recommended-releases/1",
+  "description": "Vendor-recommended / suggested releases per product family and train, when Cisco publishes one. Empty by default. 'Latest' is NEVER a recommendation. Entry: {\"family\": \"Catalyst 9300\", \"os_family\": \"iosxe\", \"train\": \"17.9\", \"release\": \"17.9.5\", \"source_url\": \"...\", \"retrieved_at\": \"YYYY-MM-DD\"}.",
+  "recommended": [],
+  "hardware_compatibility": []
+}

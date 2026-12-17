@@ -1,0 +1,39 @@
+! Fixture representing a real CFAO Beach core L3 switch (C3560G) with MANY non-conformities
+version 12.2
+no service password-encryption
+!
+hostname CMASODLANET2
+!
+enable password cisco123
+!
+ip http server
+ip http secure-server
+!
+snmp-server community public RO
+snmp-server community private RW
+!
+vlan 1
+ name default
+!
+interface Vlan1
+ ip address 10.68.30.251 255.255.255.0
+!
+interface Port-channel1
+ switchport mode trunk
+ switchport trunk allowed vlan all
+!
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 1,10,20,30
+ spanning-tree portfast
+!
+line vty 0 4
+ password cisco
+ login
+ transport input telnet
+!
+line vty 5 15
+ login
+ transport input telnet
+!
+end
