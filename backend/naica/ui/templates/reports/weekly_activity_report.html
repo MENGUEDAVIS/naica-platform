@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ meta.title }} — {{ meta.period.start }} → {{ meta.period.end }}</title>
+  <style>
+    @page { size: A4; margin: 18mm 15mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.45;
+      color: #1a2332;
+      background: #fff;
+    }
+
+    /* --- Page de garde --- */
+    .cover {
+      min-height: 260mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      padding: 8mm 0;
+    }
+    .cover-header { border-bottom: 4px solid #0f1729; padding-bottom: 12px; }
+    .brand { font-size: 42pt; font-weight: 800; letter-spacing: -1px; color: #0f1729; }
+    .brand span { color: #2563eb; }
+    .cover-org { font-size: 11pt; color: #64748b; margin-top: 6px; }
+    .cover-title { margin-top: 48px; }
+    .cover-title h1 { font-size: 22pt; font-weight: 700; color: #0f1729; margin-bottom: 8px; }
+    .cover-title p { font-size: 13pt; color: #475569; }
+    .cover-period {
+      margin-top: 36px;
+      background: linear-gradient(135deg, #0f1729 0%, #1e3a5f 100%);
+      color: #fff;
+      border-radius: 10px;
+      padding: 24px 28px;
+    }
+    .cover-period .week { font-size: 28pt; font-weight: 700; }
+    .cover-period .dates { font-size: 11pt; opacity: .85; margin-top: 4px; }
+    .cover-kpis { width: 100%; margin-top: 32px; border-collapse: separate; border-spacing: 12px; }
+    .kpi-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+      width: 25%;
+    }
+    .kpi-card .val { font-size: 22pt; font-weight: 700; color: #0f1729; }
+    .kpi-card .lbl { font-size: 8pt; color: #64748b; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+    .kpi-card.accent .val { color: #2563eb; }
+    .kpi-card.warn .val { color: #d97706; }
+    .kpi-card.danger .val { color: #dc2626; }
+    .kpi-card.ok .val { color: #16a34a; }
+    .cover-footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+      font-size: 8.5pt;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* --- Sections --- */
+    .section { page-break-inside: avoid; margin-bottom: 22px; }
+    .section-title {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #0f1729;
+      border-left: 4px solid #2563eb;
+      padding-left: 10px;
+      margin-bottom: 12px;
+    }
+    .section-sub { font-size: 9pt; color: #64748b; margin-bottom: 10px; }
+
+    .exec-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px 18px;
+      font-size: 10.5pt;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin-bottom: 8px;
+    }
+    table.data th {
+      background: #0f1729;
+      color: #fff;
+      padding: 7px 10px;
+      text-align: left;
+      font-weight: 600;
+    }
+    table.data td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    table.data tr:nth-child(even) td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 8pt;
+      font-weight: 600;
+    }
+    .badge-CRITIQUE { background: #fef2f2; color: #b91c1c; }
+    .badge-HAUTE { background: #fff7ed; color: #c2410c; }
+    .badge-MOYENNE { background: #fefce8; color: #a16207; }
+
+    .delta-up { color: #16a34a; font-weight: 600; }
+    .delta-down { color: #dc2626; font-weight: 600; }
+    .delta-flat { color: #64748b; }
+
+    .score-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .score-bar-fill { height: 100%; border-radius: 3px; }
+    .score-green { background: #22c55e; }
+    .score-orange { background: #f59e0b; }
+    .score-red { background: #ef4444; }
+
+    .activity-grid { width: 100%; border-collapse: separate; border-spacing: 14px 0; }
+    .activity-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      width: 50%;
+      vertical-align: top;
+    }
+    .activity-box h4 { font-size: 9.5pt; margin-bottom: 8px; color: #334155; }
+    .activity-box ul { list-style: none; font-size: 9pt; }
+    .activity-box li { padding: 3px 0; border-bottom: 1px dotted #e2e8f0; }
+    .activity-box li:last-child { border: none; }
+
+    .priorities { list-style: none; }
+    .priorities li {
+      padding: 8px 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 9.5pt;
+    }
+
+    .page-break { page-break-before: always; }
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 8pt;
+      color: #94a3b8;
+      text-align: center;
+    }
+    @media print {
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PAGE DE GARDE -->
+<div class="cover">
+  <div>
+    <div class="cover-header">
+      <div class="brand">Network<span> AI</span></div>
+      <div class="cover-org">{{ meta.organization }}</div>
+    </div>
+    <div class="cover-title">
+      <h1>{{ meta.title }}</h1>
+      <p>{{ meta.subtitle }}</p>
+    </div>
+    <div class="cover-period">
+      <div class="week">
+        {% if meta.period_key == 'daily' %}
+          Journalier — {{ meta.period.end }}
+        {% elif meta.period_key == 'monthly' %}
+          Mensuel — {{ '%02d'|format(meta.period.month_number) }}/{{ meta.period.year }}
+        {% else %}
+          Semaine {{ meta.period.week_number }} — {{ meta.period.year }}
+        {% endif %}
+      </div>
+      <div class="dates">Période : {{ meta.period.start }} → {{ meta.period.end }}</div>
+    </div>
+    <table class="cover-kpis">
+      <tr>
+        <td class="kpi-card accent"><div class="val">{{ kpis.equipements }}</div><div class="lbl">Équipements</div></td>
+        <td class="kpi-card ok"><div class="val">{{ kpis.score_moyen }}</div><div class="lbl">Score moyen /100</div></td>
+        <td class="kpi-card warn"><div class="val">{{ kpis.nouvelles_nc_periode }}</div><div class="lbl">NC détectées</div></td>
+        <td class="kpi-card danger"><div class="val">{{ kpis.hors_ligne }}</div><div class="lbl">Hors ligne (ping)</div></td>
+      </tr>
+      <tr>
+        <td class="kpi-card ok"><div class="val">{{ kpis.joignables }}</div><div class="lbl">Joignables</div></td>
+        <td class="kpi-card warn"><div class="val">{{ kpis.console_fermee | default(0) }}</div><div class="lbl">Console fermée</div></td>
+        <td class="kpi-card"><div class="val">{{ kpis.non_mesures | default(0) }}</div><div class="lbl">Non mesurés (inconnu)</div></td>
+        <td></td>
+      </tr>
+    </table>
+  </div>
+  <div class="cover-footer">
+    <span>Généré le {{ meta.generated_at }} par {{ meta.generator }}</span>
+    <span>Document interne DSI — Confidentiel</span>
+  </div>
+</div>
+
+<!-- 1. SYNTHÈSE -->
+<div class="section">
+  <div class="section-title">1. Synthèse — {{ meta.period.label | lower }}</div>
+  {% if executive_summary %}
+  <div class="exec-box">{{ executive_summary }}</div>
+  <p class="ai-note" style="font-size:8pt;color:#8a5a00;margin-top:3px;">{{ executive_summary_ai.ai_label if executive_summary_ai else "Analyse générée par IA — informative, non autoritaire" }}{% if executive_summary_ai and executive_summary_ai.model %} · modèle {{ executive_summary_ai.model }}{% if executive_summary_ai.provider_mode == "remote" %} (distant){% elif executive_summary_ai.provider_mode == "local" %} (local){% endif %}{% endif %}. Les chiffres du rapport sont déterministes ; ce paragraphe ne l'est pas.</p>
+  {% else %}
+  <div class="exec-box">Score moyen du parc : {{ kpis.score_moyen }}/100 sur {{ kpis.equipements }} équipements.
+{{ kpis.nouvelles_nc_periode }} nouvelle(s) non-conformité(s) {{ meta.period.phrase }}, {{ kpis.hors_ligne }} équipement(s) hors ligne (ping), {{ kpis.console_fermee | default(0) }} console fermée,
+{{ kpis.findings_critiques_actifs }} constat(s) CRITIQUE actif(s) sur le parc.</div>
+  {% endif %}
+</div>
+
+<!-- 2. ACTIVITÉ SYSTÈME -->
+<div class="section">
+  <div class="section-title">2. Activité du système Network AI</div>
+  <div class="section-sub">Collectes, supervision et usage de la plateforme sur {{ meta.period.days }} jour(s)</div>
+  <table class="activity-grid">
+    <tr>
+      <td class="activity-box">
+        <h4>Collecte &amp; analyse</h4>
+        <ul>
+          <li><strong>{{ collections.total_configs }}</strong> configurations collectées</li>
+          <li><strong>{{ collections.unique_devices }}</strong> équipements distincts</li>
+          <li><strong>{{ collections.collection_runs }}</strong> jour(s) de collecte actif(s)</li>
+          <li><strong>{{ kpis.cycles_snmp }}</strong> mesures SNMP enregistrées</li>
+          <li><strong>{{ kpis.nouvelles_cve_periode }}</strong> nouvelle(s) CVE identifiée(s)</li>
+        </ul>
+      </td>
+      <td class="activity-box">
+        <h4>Usage opérateurs ({{ ui_activity.total }} actions)</h4>
+        <ul>
+          {% for k, v in (ui_activity.summary or {}).items() %}
+          <li><strong>{{ v }}</strong> × {{ k }}</li>
+          {% endfor %}
+          <li><strong>{{ assistant_activity.questions }}</strong> question(s) à l'assistant RAG</li>
+          <li><strong>{{ edit_jobs | length }}</strong> job(s) d'édition de config</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+  {% if collections.daily %}
+  <table class="data" style="margin-top:12px">
+    <thead><tr><th>Date</th><th>Configs collectées</th><th>Équipements</th></tr></thead>
+    <tbody>
+      {% for d in collections.daily %}
+      <tr><td>{{ d.day }}</td><td>{{ d.configs }}</td><td>{{ d.devices }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<!-- 3. SCORES PAR AGENCE -->
+<div class="section page-break">
+  <div class="section-title">3. Conformité par agence</div>
+  <table class="data">
+    <thead>
+      <tr><th>Agence</th><th>Score actuel</th><th>Début de période</th><th>Évolution</th><th>Tendance</th></tr>
+    </thead>
+    <tbody>
+      {% for s in site_scores %}
+      {% set dl = s.delta if s.delta is not none else 0 %}
+      <tr>
+        <td><strong>{{ s.site }}</strong></td>
+        <td>
+          {% if s.score_current is not none %}
+          {{ '%.1f'|format(s.score_current) }}/100
+          <div class="score-bar"><div class="score-bar-fill {{ 'score-green' if s.score_current >= 80 else 'score-orange' if s.score_current >= 50 else 'score-red' }}" style="width:{{ s.score_current }}%"></div></div>
+          {% else %}—{% endif %}
+        </td>
+        <td>{% if s.score_start is not none %}{{ s.score_start }}/100{% else %}—{% endif %}</td>
+        <td>
+          {% if dl > 0 %}<span class="delta-up">+{{ dl }}</span>
+          {% elif dl < 0 %}<span class="delta-down">{{ dl }}</span>
+          {% else %}<span class="delta-flat">=</span>{% endif %}
+        </td>
+        <td>{% if dl > 0 %}↗ Amélioration{% elif dl < 0 %}↘ Dégradation{% else %}→ Stable{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- 4. NON-CONFORMITÉS -->
+<div class="section">
+  <div class="section-title">4. Analyses &amp; non-conformités</div>
+  <div class="section-sub">
+    {{ kpis.nouvelles_nc_periode }} nouvelle(s) · {{ kpis.nc_resolues_periode }} résolue(s) ·
+    {{ kpis.findings_critiques_actifs }} CRITIQUE actif(s) sur le parc
+  </div>
+  {% if top_findings %}
+  <table class="data">
+    <thead><tr><th>Règle</th><th>Intitulé</th><th>Criticité</th><th>Occurrences</th></tr></thead>
+    <tbody>
+      {% for tf in top_findings %}
+      <tr>
+        <td>{{ tf.rule_id }}</td>
+        <td>{{ tf.rule_name }}</td>
+        <td><span class="badge badge-{{ tf.severity }}">{{ tf.severity }}</span></td>
+        <td>{{ tf.count }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if new_findings_week %}
+  <p style="margin-top:14px;font-size:9.5pt;font-weight:600;color:#334155">Nouvelles détections {{ meta.period.phrase }}</p>
+  <table class="data">
+    <thead><tr><th>Date</th><th>Équipement</th><th>Site</th><th>Règle</th><th>Description</th></tr></thead>
+    <tbody>
+      {% for f in new_findings_week %}
+      <tr>
+        <td>{{ f.detected_at or f.created_at or '' }}</td>
+        <td><strong>{{ f.hostname }}</strong></td>
+        <td>{{ f.site }}</td>
+        <td><span class="badge badge-{{ f.severity }}">{{ f.rule_id }}</span></td>
+        <td>{{ f.description }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<!-- 5. ALERTES & DÉRIVES -->
+<div class="section page-break">
+  <div class="section-title">5. Alertes &amp; dérives de configuration</div>
+  <table class="activity-grid" style="margin-bottom:12px">
+    <tr>
+      <td class="activity-box">
+        <h4>Alertes par type</h4>
+        <ul>
+          {% for k, v in (alert_breakdown.by_type or {}).items() %}
+          <li><strong>{{ v }}</strong> × {{ k }}</li>
+          {% endfor %}
+        </ul>
+      </td>
+      <td class="activity-box">
+        <h4>Alertes par criticité</h4>
+        <ul>
+          {% for k, v in (alert_breakdown.by_severity or {}).items() %}
+          <li><span class="badge badge-{{ k }}">{{ k }}</span> <strong>{{ v }}</strong></li>
+          {% endfor %}
+        </ul>
+      </td>
+    </tr>
+  </table>
+  {% if config_drifts %}
+  <p style="font-size:9.5pt;font-weight:600;color:#334155">Dérives de configuration détectées</p>
+  <table class="data">
+    <thead><tr><th>Date</th><th>Équipement</th><th>Site</th><th>Criticité</th><th>Sections impactées</th></tr></thead>
+    <tbody>
+      {% for d in config_drifts %}
+      <tr>
+        <td>{{ d.detected_at or d.created_at or d.changed_at or '' }}</td>
+        <td><strong>{{ d.hostname }}</strong></td>
+        <td>{{ d.site }}</td>
+        <td>{% if d.severity %}<span class="badge badge-{{ d.severity }}">{{ d.severity }}</span>{% else %}—{% endif %}</td>
+        <td>{{ d.sections or d.summary or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if alerts_week %}
+  <p style="margin-top:14px;font-size:9.5pt;font-weight:600;color:#334155">Alertes {{ meta.period.phrase }}</p>
+  <table class="data">
+    <thead><tr><th>Date</th><th>Équipement</th><th>Site</th><th>Criticité</th><th>Objet</th></tr></thead>
+    <tbody>
+      {% for a in alerts_week %}
+      <tr>
+        <td>{{ a.created_at or a.detected_at or '' }}</td>
+        <td><strong>{{ a.hostname }}</strong></td>
+        <td>{{ a.site }}</td>
+        <td>{% if a.severity %}<span class="badge badge-{{ a.severity }}">{{ a.severity }}</span>{% else %}—{% endif %}</td>
+        <td>{{ a.title or a.description or a.type or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<!-- 6. CVE & DISPONIBILITÉ -->
+<div class="section">
+  <div class="section-title">6. Vulnérabilités &amp; disponibilité</div>
+  {% if new_cves %}
+  <table class="data">
+    <thead><tr><th>CVE</th><th>CVSS</th><th>Équipement</th><th>Site</th><th>IOS</th></tr></thead>
+    <tbody>
+      {% for c in new_cves %}
+      <tr>
+        <td><strong>{{ c.cve_id }}</strong></td>
+        <td>{{ c.cvss_score }}</td>
+        <td>{{ c.hostname }}</td>
+        <td>{{ c.site }}</td>
+        <td>{{ c.ios_version }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if down_devices %}
+  <p style="margin-top:12px;font-size:9.5pt;font-weight:600;color:#334155">Équipements actuellement hors ligne, ping KO ({{ down_devices | length }})</p>
+  <table class="data">
+    <thead><tr><th>Hostname</th><th>IP</th><th>Site</th><th>Rôle</th><th>Score</th></tr></thead>
+    <tbody>
+      {% for d in down_devices %}
+      <tr>
+        <td><strong>{{ d.hostname }}</strong></td>
+        <td>{{ d.ip }}</td>
+        <td>{{ d.site }}</td>
+        <td>{{ d.role }}</td>
+        <td>{% if d.score is not none %}{{ d.score }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if console_down_devices %}
+  <p style="margin-top:12px;font-size:9.5pt;font-weight:600;color:#334155">En ligne, console fermée ({{ console_down_devices | length }})</p>
+  <table class="data">
+    <thead><tr><th>Hostname</th><th>IP</th><th>Site</th><th>Rôle</th><th>Score</th></tr></thead>
+    <tbody>
+      {% for d in console_down_devices %}
+      <tr>
+        <td><strong>{{ d.hostname }}</strong></td>
+        <td>{{ d.ip }}</td>
+        <td>{{ d.site }}</td>
+        <td>{{ d.role }}</td>
+        <td>{% if d.score is not none %}{{ d.score }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<!-- 7. PRIORITÉS -->
+<div class="section">
+  <div class="section-title">7. Actions recommandées</div>
+  <ol class="priorities">
+    {% for p in priorities %}
+    <li>{{ p }}</li>
+    {% endfor %}
+  </ol>
+</div>
+
+<div class="footer-note">
+  {{ meta.generator }} — {{ meta.organization }} — Rapport généré automatiquement depuis la base locale.
+  Les données proviennent exclusivement des collectes et analyses Network AI (moteur CIS déterministe + supervision SNMP).
+</div>
+
+</body>
+</html>

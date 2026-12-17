@@ -74,7 +74,8 @@ deploy/
 square-ui-master/
 
 # Rapports générés & dumps bruts contenant des configurations réelles et secrets
-reports/
+/reports/
+/backend/data/reports/
 backend/scratch/
 scratch/
 terminals/

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>NAICA — Rapport {{ audience_label }} — {{ meta.period_label }} — {{ provenance.period.start }} → {{ provenance.period.end }}</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #1a2332; line-height: 1.4; }
+  h1 { font-size: 18pt; margin: 0 0 2px 0; color: #0f1729; }
+  h2 { font-size: 12.5pt; margin: 16px 0 5px 0; padding-bottom: 2px; border-bottom: 2px solid #0f1729; color: #0f1729; }
+  h3 { font-size: 10.5pt; margin: 10px 0 3px 0; color: #1e3a5f; }
+  p { margin: 3px 0; }
+  .sub { color: #475569; font-size: 10pt; }
+  .box { border: 1px solid #cbd5e1; padding: 6px 8px; margin: 8px 0; background: #f8fafc; }
+  .prov td { padding: 1px 6px 1px 0; vertical-align: top; font-size: 8.5pt; }
+  .prov td.k { color: #64748b; width: 30%; }
+  .ai { border: 2px solid #7c3aed; background: #faf5ff; padding: 6px 8px; margin: 8px 0; }
+  .ai .tag { font-weight: bold; color: #6d28d9; }
+  .det { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 4px 8px; margin: 8px 0; }
+  .warn { border-left: 4px solid #d97706; background: #fffbeb; padding: 4px 8px; margin: 6px 0; }
+  .crit { color: #b91c1c; font-weight: bold; }
+  .muted { color: #64748b; }
+  .pill { font-size: 8pt; font-weight: bold; padding: 0 4px; border: 1px solid #94a3b8; }
+  table.t { width: 100%; border-collapse: collapse; margin: 4px 0 8px 0; }
+  table.t th { background: #e2e8f0; text-align: left; font-size: 8.5pt; padding: 3px 5px; border: 1px solid #cbd5e1; }
+  table.t td { font-size: 8.5pt; padding: 3px 5px; border: 1px solid #e2e8f0; vertical-align: top; }
+  ul { margin: 2px 0 6px 16px; padding: 0; }
+  li { margin: 1px 0; }
+</style>
+</head>
+<body>
+
+{% macro tickets_cell(tickets) -%}
+  {%- if tickets -%}{%- for t in tickets -%}{{ t.local_reference }} [{{ t.status }} / envoi {{ t.delivery_state or 'inconnu' }}]{% if not loop.last %}<br>{% endif %}{%- endfor -%}
+  {%- else -%}<span class="muted">aucun ticket local</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro empty(msg) %}<p class="muted">{{ msg }}</p>{% endmacro %}
+
+<h1>Rapport {{ audience_label }} — {{ meta.period_label }}</h1>
+<p class="sub">{{ meta.organization }} · {{ purpose }}</p>
+
+<h2>Provenance du rapport</h2>
+<div class="box">
+<table class="prov">
+  <tr><td class="k">Généré le</td><td>{{ provenance.generated_at }}</td></tr>
+  <tr><td class="k">Coupure des données (data cutoff)</td><td>{{ provenance.data_cutoff }}</td></tr>
+  <tr><td class="k">Dernière collecte connue</td><td>{{ provenance.latest_evidence_at or 'inconnue' }}</td></tr>
+  <tr><td class="k">Période</td><td>{{ provenance.period.start }} → {{ provenance.period.end }} ({{ provenance.period.days }} j)</td></tr>
+  <tr><td class="k">Périmètre</td><td>{{ 'Flotte complète' if provenance.scope.kind == 'fleet' else 'Sites sélectionnés' }} — {{ provenance.scope.site_count }} site(s){% if provenance.scope.sites %} : {{ provenance.scope.sites | join(', ') }}{% endif %}</td></tr>
+  <tr><td class="k">Modèle source</td><td>schéma de rapport {{ provenance.source_model.report_schema }}{% if provenance.source_model.event_schema_version is not none %} · schéma d'événements v{{ provenance.source_model.event_schema_version }}{% endif %}{% if provenance.source_model.compliance_catalog_version %} · catalogue de conformité {{ provenance.source_model.compliance_catalog_version }}{% endif %}</td></tr>
+  <tr><td class="k">Fraîcheur des preuves</td><td>{{ provenance.evidence_freshness.fresh }} fraîche(s) · {{ provenance.evidence_freshness.stale }} obsolète(s) · {{ provenance.evidence_freshness.unknown }} inconnue(s)<br><span class="muted">Base : {{ provenance.evidence_freshness.basis }}</span></td></tr>
+</table>
+{% if provenance.known_limitations %}
+<p><b>Limites connues</b></p>
+<ul>{% for l in provenance.known_limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+{% endif %}
+{% if provenance.failed_sections %}<p class="crit">Sections non lues : {{ provenance.failed_sections | join(', ') }}</p>{% endif %}
+</div>
+
+<h2>Synthèse</h2>
+<div class="det">
+  <p><b>{{ ai_summary.deterministic_label }}</b></p>
+  <ul>{% for l in summary_lines %}<li>{{ l }}</li>{% endfor %}</ul>
+</div>
+{% if ai_summary.ai_generated %}
+<div class="ai">
+  <p class="tag">{{ ai_summary.label }}</p>
+  <p>{{ ai_summary.text }}</p>
+  <p class="muted">Texte généré par IA : n'altère aucune valeur de ce rapport. Les valeurs de référence sont celles de la synthèse déterministe et des tableaux.</p>
+</div>
+{% else %}
+<p class="muted">Synthèse IA non utilisée dans ce rapport ({{ ai_summary.fallback_reason }}). La synthèse déterministe ci-dessus fait foi.</p>
+{% endif %}
+
+{# ================= OPERATOR ================= #}
+{% if audience == 'OPERATOR' %}
+  {% set s = sections %}
+  <h2>Prochaines actions</h2>
+  {% if s.next_actions %}<ol>{% for a in s.next_actions %}<li>{{ a }}</li>{% endfor %}</ol>{% else %}{{ empty('Aucune action déduite des données disponibles. Cela ne prouve pas l\'absence de problème sur les sites à connaissance limitée.') }}{% endif %}
+
+  <h2>Incidents actifs</h2>
+  {% if s.active_incidents %}
+  <table class="t"><tr><th>Incident</th><th>Site</th><th>Gravité</th><th>Depuis</th><th>Cause racine</th><th>Tickets (état local)</th></tr>
+  {% for i in s.active_incidents %}<tr><td>#{{ i.number }} {{ i.title }}</td><td>{{ i.site }}</td><td>{{ i.severity }}</td><td>{{ i.since }}</td>
+    <td>{% if i.root_cause %}{{ i.root_cause }} <span class="pill">CONFIRMÉE</span>{% elif i.root_cause_candidate %}{{ i.root_cause_candidate }} <span class="pill">CANDIDATE — non confirmée</span>{% else %}<span class="muted">non établie</span>{% endif %}</td>
+    <td>{{ tickets_cell(i.tickets) }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Aucun incident actif enregistré.') }}{% endif %}
+
+  <h2>Alertes à traiter</h2>
+  {% if s.alerts_requiring_action %}
+  <table class="t"><tr><th>Alerte</th><th>Site / équipement</th><th>Gravité</th><th>Depuis</th><th>Preuve</th></tr>
+  {% for a in s.alerts_requiring_action %}<tr><td>{{ a.id }} — {{ a.title }}</td><td>{{ a.site }} / {{ a.hostname or '—' }}</td><td>{{ a.severity }}</td><td>{{ a.since }}</td><td>{{ a.evidence_state }} · {{ a.evidence_freshness or 'inconnue' }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Aucune alerte ouverte.') }}{% endif %}
+
+  <h2>Envois en échec (tickets et notifications)</h2>
+  {% if s.failed_deliveries.tickets or s.failed_deliveries.notifications %}
+  <table class="t"><tr><th>Objet</th><th>Détail</th></tr>
+  {% for t in s.failed_deliveries.tickets %}<tr><td>Ticket {{ t.local_reference }} ({{ t.site }})</td><td>envoi {{ t.delivery_state }} — {{ t.failure_reason or 'raison non enregistrée' }} · {{ t.send_attempts }} tentative(s)</td></tr>{% endfor %}
+  {% for n in s.failed_deliveries.notifications %}<tr><td>Notification {{ n.entity_id }} ({{ n.channel }})</td><td>{{ n.error or 'erreur non enregistrée' }} · {{ n.at }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Aucun échec d\'envoi sur la période.') }}{% endif %}
+
+  <h2>Traitements bloqués</h2>
+  {% if s.blocked_treatments %}
+  <table class="t"><tr><th>Site / équipement</th><th>Contrôle</th><th>Bloqueurs</th></tr>
+  {% for b in s.blocked_treatments %}<tr><td>{{ b.site }} / {{ b.device }}</td><td>{{ b.policy_id }}</td><td>{{ b.blockers | join(' ; ') }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Aucun traitement bloqué connu.') }}{% endif %}
+
+  <h2>Preuves obsolètes</h2>
+  {% if s.stale_evidence.alerts or s.stale_evidence.sites %}
+  <ul>{% for a in s.stale_evidence.alerts %}<li>Alerte {{ a.id }} ({{ a.site }}) : preuve {{ a.freshness }}</li>{% endfor %}
+  {% for x in s.stale_evidence.sites %}<li>Site {{ x.site }} : {{ x.compliance_stale }} évaluation(s) obsolète(s) — dernière collecte live : {{ x.latest_live_collection_at or 'inconnue' }}</li>{% endfor %}</ul>
+  {% else %}{{ empty('Aucune preuve obsolète déclarée.') }}{% endif %}
+
+  <h2>Lacunes de connaissance</h2>
+  <p class="muted">{{ s.knowledge_gaps.note }}</p>
+  {% if s.knowledge_gaps.open %}<ul>{% for g in s.knowledge_gaps.open[:25] %}<li>{{ g.site or '—' }} · {{ g.subject or '' }} : {{ g.message }}</li>{% endfor %}</ul>{% else %}{{ empty('Aucune lacune ouverte.') }}{% endif %}
+
+  <h2>Changements récents</h2>
+  {% if s.recent_changes.config_drifts %}
+  <table class="t"><tr><th>Équipement</th><th>Site</th><th>Détecté</th><th>Gravité</th></tr>
+  {% for d in s.recent_changes.config_drifts %}<tr><td>{{ d.hostname }}</td><td>{{ d.site }}</td><td>{{ d.detected_at }}</td><td>{{ d.severity or '—' }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Aucune dérive de configuration sur la période.') }}{% endif %}
+
+  <h2>Équipements à vérifier</h2>
+  {% if s.devices_to_verify['items'] %}
+  <table class="t"><tr><th>Équipement</th><th>Site</th><th>Motif</th></tr>
+  {% for d in s.devices_to_verify['items'] %}<tr><td>{{ d.hostname }}</td><td>{{ d.site }}</td><td>{{ d.reason }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Aucun équipement à vérifier d\'après les mesures disponibles.') }}{% endif %}
+{% endif %}
+
+{# ================= IT_MANAGER ================= #}
+{% if audience == 'IT_MANAGER' %}
+  {% set s = sections %}
+  <h2>Santé de la flotte et des sites</h2>
+  <table class="t"><tr><th>Site</th><th>Confiance</th><th>Couverture</th><th>Incidents</th><th>Alertes (crit.)</th><th>WAN</th><th>Score</th></tr>
+  {% for x in s.fleet_health %}<tr><td>{{ x.site }}</td><td>{{ x.trust_state }}{% if x.trust_state in ['LIMITED','UNKNOWN'] %} <span class="pill">connaissance limitée</span>{% endif %}</td><td>{{ x.coverage if x.coverage is not none else 'inconnue' }}</td><td>{{ x.active_incidents }}</td><td>{{ x.alerts_open }} ({{ x.alerts_critical }})</td><td>{{ x.wan_state }}</td><td>{{ x.score if x.score is not none else 'n/a' }}</td></tr>{% endfor %}</table>
+  <div class="warn">Sur un site à confiance LIMITED/UNKNOWN, l'absence d'alerte n'implique PAS une infrastructure saine.</div>
+
+  <h2>Incidents opérationnels</h2>
+  {% if s.operational_incidents %}
+  <table class="t"><tr><th>Incident</th><th>Site</th><th>Gravité</th><th>Cause racine</th><th>Tickets (état local)</th></tr>
+  {% for i in s.operational_incidents %}<tr><td>#{{ i.number }} {{ i.title }}</td><td>{{ i.site }}</td><td>{{ i.severity }}</td>
+    <td>{% if i.root_cause %}{{ i.root_cause }} (confirmée){% elif i.root_cause_candidate %}{{ i.root_cause_candidate }} (candidate){% else %}non établie{% endif %}</td><td>{{ tickets_cell(i.tickets) }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Aucun incident actif.') }}{% endif %}
+
+  <h2>Disponibilité WAN</h2>
+  <table class="t"><tr><th>Site</th><th>État courant</th><th>Pannes observées (période)</th><th>Pannes (période précédente)</th></tr>
+  {% for site, w in s.wan.sites.items() %}<tr><td>{{ site }}</td><td>{{ w.current_state }}</td><td>{{ w.outages_period }}</td><td>{{ w.outages_previous }}</td></tr>{% endfor %}</table>
+  <p class="muted">{{ s.wan.availability_note }}</p>
+
+  <h2>Conformité</h2>
+  {% if s.compliance %}
+  <p>Totaux : PASS {{ s.compliance.totals.PASS or 0 }} · FAIL {{ s.compliance.totals.FAIL or 0 }} · UNKNOWN {{ s.compliance.totals.UNKNOWN or 0 }} (UNKNOWN ≠ conforme).</p>
+  <table class="t"><tr><th>Famille</th><th>PASS</th><th>FAIL</th><th>UNKNOWN</th><th>Nouveaux écarts</th><th>Résolus</th></tr>
+  {% for f in s.compliance.families %}<tr><td>{{ f.title }}</td><td>{{ f.counts.PASS or 0 }}</td><td>{{ f.counts.FAIL or 0 }}</td><td>{{ f.counts.UNKNOWN or 0 }}</td><td>{{ f.change_since_previous.new_failures | length }}</td><td>{{ f.change_since_previous.resolved | length }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Conformité indisponible.') }}{% endif %}
+
+  <h2>Applicabilité des vulnérabilités</h2>
+  {% set v = s.vulnerability_applicability %}
+  <p>Confirmées : <b>{{ v.summary.confirmed }}</b> (dont critiques : {{ v.summary.critical_confirmed }}) · Possibles : {{ v.summary.possible }} (non confirmées) · Non applicables : {{ v.summary.not_applicable }} · Inconnues : {{ v.summary.unknown }}</p>
+  <p class="muted">{{ v.note }}</p>
+  {% if v.confirmed %}<h3>Exposition confirmée</h3>
+  <table class="t"><tr><th>CVE</th><th>CVSS</th><th>Site</th><th>Équipements</th></tr>{% for c in v.confirmed[:20] %}<tr><td>{{ c.cve_id }}</td><td>{{ c.cvss }}</td><td>{{ c.site }}</td><td>{{ c.devices | join(', ') }}</td></tr>{% endfor %}</table>{% endif %}
+  {% if v.possible %}<h3>Exposition possible — non confirmée</h3>
+  <table class="t"><tr><th>CVE</th><th>CVSS</th><th>Site</th><th>Équipements</th></tr>{% for c in v.possible[:20] %}<tr><td>{{ c.cve_id }}</td><td>{{ c.cvss }}</td><td>{{ c.site }}</td><td>{{ c.devices | join(', ') }}</td></tr>{% endfor %}</table>{% endif %}
+
+  <h2>Cycle de vie et renouvellement</h2>
+  <p>Statuts : {% for k, n in s.lifecycle.summary.items() %}{{ k }} = {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  <p>Horizons de renouvellement : {% if s.lifecycle.renewal_horizons %}{% for k, n in s.lifecycle.renewal_horizons.items() %}{{ k }} = {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}{% else %}aucun plan calculé{% endif %}</p>
+  <p class="muted">{{ s.lifecycle.note }}</p>
+
+  <h2>Backlog de traitements</h2>
+  <p>{{ s.treatment_backlog.backlog | length }} traitement(s) en cours de suivi ({% for k, n in s.treatment_backlog.by_status.items() %}{{ k }} = {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}) · {{ s.treatment_backlog.blocked }} option(s) bloquée(s).</p>
+
+  <h2>Tickets</h2>
+  {% set t = s.tickets %}
+  <p>{{ t.total }} ticket(s) · statuts locaux : {% for k, n in t.by_status.items() %}{{ k }} = {{ n }}{% if not loop.last %}, {% endif %}{% endfor %} · envoi : {% for k, n in t.by_delivery_state.items() %}{{ k }} = {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  <div class="warn">{{ t.external_closure_note }}</div>
+
+  <h2>Couverture de connaissance</h2>
+  <p>{{ s.knowledge_coverage.count }} lacune(s) ouverte(s).</p>
+
+  <h2>Changements importants</h2>
+  <p>{{ s.important_changes.config_drifts_count }} dérive(s) de configuration sur la période.</p>
+{% endif %}
+
+{# ================= MANAGEMENT ================= #}
+{% if audience == 'MANAGEMENT' %}
+  {% set s = sections %}
+  <h2>Sites nécessitant une attention</h2>
+  {% if s.sites_requiring_attention %}<ul>{% for x in s.sites_requiring_attention %}<li><b>{{ x.site }}</b> — {{ x.reasons | join(' ; ') }}</li>{% endfor %}</ul>{% else %}{{ empty('Aucun site ne remonte de signal. Ceci n\'est pas une preuve de bonne santé là où les preuves manquent (voir ci-dessous).') }}{% endif %}
+
+  <h2>Risques opérationnels critiques</h2>
+  <p>{{ s.critical_operational_risks.critical_alerts }} alerte(s) critique(s) ouverte(s).</p>
+  {% if s.critical_operational_risks.incidents %}<ul>{% for i in s.critical_operational_risks.incidents %}<li>{{ i.site }} — {{ i.title }} ({{ i.severity }}, depuis {{ i.since }})</li>{% endfor %}</ul>{% endif %}
+
+  <h2>Risques de sécurité confirmés</h2>
+  <p>{{ s.confirmed_security_risks.confirmed_cves }} vulnérabilité(s) confirmée(s) dont {{ s.confirmed_security_risks.critical_confirmed_cves }} critique(s) · {{ s.confirmed_security_risks.compliance_failures }} écart(s) de conformité (FAIL).</p>
+  <p class="muted">{{ s.confirmed_security_risks.possible_not_counted }} exposition(s) « possible(s) » ne sont pas comptées comme risques confirmés.</p>
+  {% if s.confirmed_security_risks.top %}<ul>{% for c in s.confirmed_security_risks.top %}<li>{{ c.cve_id }} (CVSS {{ c.cvss }}) — {{ c.site }}</li>{% endfor %}</ul>{% endif %}
+
+  <h2>Exposition cycle de vie / renouvellement</h2>
+  <p>{{ s.lifecycle_exposure.exposed_assets }} actif(s) au-delà du support ·
+  {% if s.lifecycle_exposure.renewal_horizons %}horizons : {% for k, n in s.lifecycle_exposure.renewal_horizons.items() %}{{ k }} = {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}aucun plan de renouvellement calculé{% endif %}</p>
+
+  <h2>Incidents significatifs ouverts</h2>
+  <p>{{ s.open_significant_incidents }} incident(s) de gravité haute ou critique.</p>
+
+  <h2>Actions en attente</h2>
+  <ul><li>{{ s.actions_pending.tickets_active }} ticket(s) actif(s) (état local) dont {{ s.actions_pending.ticket_delivery_failures }} échec(s) d'envoi</li>
+  <li>{{ s.actions_pending.treatments_in_backlog }} traitement(s) en cours de suivi, {{ s.actions_pending.treatments_blocked }} bloqué(s)</li></ul>
+
+  <h2>Là où NAICA manque de preuves</h2>
+  <ul><li>Sites à connaissance limitée : {% if s.evidence_insufficient.limited_sites %}{{ s.evidence_insufficient.limited_sites | join(', ') }}{% else %}aucun{% endif %}</li>
+  <li>{{ s.evidence_insufficient.compliance_unknown }} contrôle(s) de conformité à l'état UNKNOWN (≠ conforme)</li>
+  <li>{{ s.evidence_insufficient.knowledge_gaps }} lacune(s) de connaissance ouverte(s)</li></ul>
+{% endif %}
+
+{# ================= AUDITOR ================= #}
+{% if audience == 'AUDITOR' %}
+  {% set s = sections %}
+  <h2>Confiance et couverture par site</h2>
+  <table class="t"><tr><th>Site</th><th>Confiance</th><th>Motif</th><th>Couverture</th><th>Dernière collecte live</th></tr>
+  {% for x in s.trust_and_coverage %}<tr><td>{{ x.site }}</td><td>{{ x.trust_state }}</td><td>{{ x.trust_reason or '—' }}</td><td>{{ x.coverage if x.coverage is not none else 'inconnue' }}</td><td>{{ x.latest_live_collection_at or 'inconnue' }}</td></tr>{% endfor %}</table>
+
+  <h2>Contrôles (PASS / FAIL / UNKNOWN)</h2>
+  {% if s.controls %}
+  <p>Catalogue {{ s.controls.catalog_version }} · PASS {{ s.controls.totals.PASS or 0 }} · FAIL {{ s.controls.totals.FAIL or 0 }} · UNKNOWN {{ s.controls.totals.UNKNOWN or 0 }}. UNKNOWN signifie « non attestable » et n'est jamais compté comme conforme.</p>
+  <table class="t"><tr><th>Contrôle</th><th>Sévérité</th><th>PASS</th><th>FAIL</th><th>UNKNOWN</th><th>Traitement</th><th>Preuves (échantillon)</th></tr>
+  {% for c in s.controls['items'] %}<tr><td>{{ c.policy_id }} — {{ c.title }}</td><td>{{ c.severity }}</td><td>{{ c.counts.PASS or 0 }}</td><td>{{ c.counts.FAIL or 0 }}</td><td>{{ c.counts.UNKNOWN or 0 }}</td><td>{{ c.treatment_status or '—' }}</td>
+    <td>{% for e in c.evidence[:2] %}{{ e.hostname }} : {{ e.reason }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Contrôles indisponibles : aucun état de conformité n\'est déduit.') }}{% endif %}
+
+  <h2>Exceptions acceptées</h2>
+  {% if s.accepted_exceptions %}
+  <table class="t"><tr><th>Contrôle</th><th>Équipement</th><th>Responsable</th><th>Expire le</th><th>Contrôles compensatoires</th></tr>
+  {% for e in s.accepted_exceptions %}<tr><td>{{ e.policy_id }}</td><td>{{ e.hostname }}</td><td>{{ e.owner }}</td><td>{{ e.expires_at }}</td><td>{{ e.compensating_controls or '—' }}</td></tr>{% endfor %}</table>
+  {% else %}{{ empty('Aucune exception acceptée en vigueur.') }}{% endif %}
+  {% if s.expired_exceptions %}<p class="crit">Exceptions expirées (écarts de nouveau actifs) : {{ s.expired_exceptions | length }}</p>
+  <ul>{% for e in s.expired_exceptions %}<li>{{ e.policy_id }} — {{ e.hostname }}</li>{% endfor %}</ul>{% endif %}
+
+  <h2>Références de preuve</h2>
+  <p>Alertes actives référencées : {{ s.evidence_references.alerts | length }} · Tickets référencés (références LOCALES NAICA) : {{ s.evidence_references.tickets | length }}</p>
+  {% if s.evidence_references.alerts %}<table class="t"><tr><th>Alerte</th><th>Site</th><th>État de preuve</th><th>Fraîcheur</th><th>Statut</th></tr>
+  {% for a in s.evidence_references.alerts[:50] %}<tr><td>{{ a.id }}</td><td>{{ a.site }}</td><td>{{ a.state }}</td><td>{{ a.freshness or 'inconnue' }}</td><td>{{ a.status }}</td></tr>{% endfor %}</table>{% endif %}
+  {% if s.evidence_references.tickets %}<table class="t"><tr><th>Réf. locale</th><th>Statut local</th><th>Envoi</th><th>Réf. externe</th></tr>
+  {% for t in s.evidence_references.tickets %}<tr><td>{{ t.local_reference }}</td><td>{{ t.status }}</td><td>{{ t.delivery_state or 'inconnu' }}</td><td>{{ t.external_reference or 'aucune' }}</td></tr>{% endfor %}</table>{% endif %}
+  <div class="warn">{{ s.tickets.external_closure_note }}</div>
+
+  <h2>Piste d'audit</h2>
+  <p>{{ s.audit_trail.count }} entrée(s) sur la période{% if s.audit_trail.by_action %} : {% for k, n in s.audit_trail.by_action.items() %}{{ k }} = {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}.</p>
+  {% if s.audit_trail.entries %}<table class="t"><tr><th>Date</th><th>Entité</th><th>Action</th><th>Acteur</th><th>De → vers</th><th>Motif</th></tr>
+  {% for e in s.audit_trail.entries %}<tr><td>{{ e.at }}</td><td>{{ e.entity }}</td><td>{{ e.action }}</td><td>{{ e.actor }}</td><td>{{ e['from'] or '—' }} → {{ e.to or '—' }}</td><td>{{ e.reason or '—' }}</td></tr>{% endfor %}</table>{% endif %}
+
+  <h2>Lacunes de connaissance</h2>
+  <p class="muted">{{ s.knowledge_gaps.note }}</p>
+  {% if s.knowledge_gaps.open %}<ul>{% for g in s.knowledge_gaps.open[:40] %}<li>{{ g.site or '—' }} · {{ g.code }} : {{ g.message }} (depuis {{ g.since }})</li>{% endfor %}</ul>{% else %}{{ empty('Aucune lacune ouverte.') }}{% endif %}
+
+  <h2>Sections générées par IA</h2>
+  {% if ai_summary.ai_generated %}<p>« Synthèse » : <b>{{ ai_summary.label }}</b> (modèle {{ ai_summary.metadata.model or 'inconnu' }}, ancrage {{ ai_summary.metadata.grounding_state }}). Aucune autre section n'est générée par IA.</p>
+  {% else %}<p>Aucune section de ce rapport n'est générée par IA ({{ ai_summary.fallback_reason }}).</p>{% endif %}
+{% endif %}
+
+{# ================= Tendances ================= #}
+{% if trends %}
+<h2>Évolution depuis la période précédente</h2>
+{% if trends.status == 'unavailable' %}
+  <div class="warn">Comparaison indisponible — {{ trends.reason }}</div>
+{% else %}
+  {% if trends.reason %}<div class="warn">{{ trends.reason }}</div>{% endif %}
+  <table class="t"><tr><th></th><th>Période</th><th>Précédente</th></tr>
+  <tr><td>Alertes nouvelles</td><td>{{ trends.operations.current.alerts_new }}</td><td>{{ trends.operations.previous.alerts_new }}</td></tr>
+  <tr><td>Alertes résolues</td><td>{{ trends.operations.current.alerts_resolved }}</td><td>{{ trends.operations.previous.alerts_resolved }}</td></tr>
+  <tr><td>Incidents nouveaux</td><td>{{ trends.operations.current.incidents_new }}</td><td>{{ trends.operations.previous.incidents_new }}</td></tr>
+  <tr><td>Incidents résolus</td><td>{{ trends.operations.current.incidents_resolved }}</td><td>{{ trends.operations.previous.incidents_resolved }}</td></tr></table>
+  <p>Alertes rouvertes sur la période : {{ trends.operations.reopened }}</p>
+  {% if trends.compliance.available %}<p>Conformité : {{ trends.compliance.improved }} amélioré(s), {{ trends.compliance.degraded }} dégradé(s) · {{ trends.compliance.new_failures }} nouvel(s) écart(s), {{ trends.compliance.resolved_failures }} résolu(s).</p>
+  {% else %}<p class="muted">Conformité : pas d'historique d'évaluation pour comparer.</p>{% endif %}
+  {% if trends.site_scores.improved or trends.site_scores.degraded %}<p>Scores de site — améliorés : {% for x in trends.site_scores.improved %}{{ x.site }} ({{ x['from'] }}→{{ x.to }}){% if not loop.last %}, {% endif %}{% else %}aucun{% endfor %} · dégradés : {% for x in trends.site_scores.degraded %}{{ x.site }} ({{ x['from'] }}→{{ x.to }}){% if not loop.last %}, {% endif %}{% else %}aucun{% endfor %}</p>{% endif %}
+{% endif %}
+{% endif %}
+
+<p class="muted" style="margin-top:14px;">Rapport {{ audience_label }} généré par NAICA le {{ provenance.generated_at }} · données arrêtées au {{ provenance.data_cutoff }}.</p>
+</body>
+</html>
