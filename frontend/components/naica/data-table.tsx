@@ -22,14 +22,23 @@ export interface Column<T> {
   className?: string;
 }
 
+function csvCell(raw: string | number | null | undefined): string {
+  let s = String(raw ?? "");
+  // Neutralise l'injection de formules CSV (CWE-1236) pour Excel / LibreOffice
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = "'" + s;
+  }
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
 function exportCsv<T>(name: string, columns: Column<T>[], rows: T[]) {
   const cols = columns.filter((c) => c.csv || c.sortValue);
-  const head = cols.map((c) => `"${c.header}"`).join(",");
+  const head = cols.map((c) => csvCell(c.header)).join(",");
   const lines = rows.map((r) =>
     cols
       .map((c) => {
         const v = c.csv ? c.csv(r) : c.sortValue ? c.sortValue(r) : "";
-        return `"${String(v ?? "").replace(/"/g, '""')}"`;
+        return csvCell(v);
       })
       .join(",")
   );

@@ -79,6 +79,7 @@ export function clearSession() {
   window.localStorage.removeItem(ROLE_KEY);
   window.localStorage.removeItem(USER_KEY);
   window.localStorage.removeItem(PERSONA_KEY);
+  window.localStorage.removeItem("naica_chat_session_id");
   clearApiCache();
 }
 
