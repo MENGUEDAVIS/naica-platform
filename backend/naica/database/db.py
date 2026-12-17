@@ -1586,8 +1586,14 @@ def touch_user_login(username: str) -> None:
         conn.execute("UPDATE users SET last_login = ? WHERE username = ?", (_now(), username))
 
 
+def _session_token_hash(token: str) -> str:
+    """Hache un jeton de session (SHA-256) avant stockage en base."""
+    return "sha256:" + hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 def create_session(token: str, username: str, role: str, ttl_hours: int = 24) -> None:
     expires = (datetime.now() + timedelta(hours=ttl_hours)).strftime(_TS_FMT)
+    stored = _session_token_hash(token)
     with get_conn() as conn:
         conn.execute(
             """INSERT INTO sessions (token, username, role, created_at, expires_at)
@@ -1597,21 +1603,29 @@ def create_session(token: str, username: str, role: str, ttl_hours: int = 24) ->
                    role = excluded.role,
                    created_at = excluded.created_at,
                    expires_at = excluded.expires_at""",
-            (token, username, role, _now(), expires),
+            (stored, username, role, _now(), expires),
         )
 
 
 def get_session(token: str) -> Optional[Dict[str, Any]]:
+    hashed = _session_token_hash(token)
     with get_conn() as conn:
         row = conn.execute(
-            "SELECT * FROM sessions WHERE token = ? AND expires_at > ?", (token, _now())
+            """SELECT s.*
+               FROM sessions s
+               LEFT JOIN users u ON u.username = s.username
+               WHERE s.token IN (?, ?)
+                 AND s.expires_at > ?
+                 AND (u.username IS NULL OR u.active = 1)""",
+            (hashed, token, _now()),
         ).fetchone()
         return dict(row) if row else None
 
 
 def delete_session(token: str) -> None:
+    hashed = _session_token_hash(token)
     with get_conn() as conn:
-        conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+        conn.execute("DELETE FROM sessions WHERE token IN (?, ?)", (hashed, token))
 
 
 def delete_user_sessions(username: str) -> None:

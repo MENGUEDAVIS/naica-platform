@@ -15,29 +15,73 @@ from typing import Any, Dict, List, Optional, Tuple
 from naica.database import db
 from naica.parsers import parse_trunks, parse_cdp, normalize_ifname
 
-# Commandes refusées quel que soit le contexte (regex sur la ligne, insensible à la casse)
+# Commandes refusées quel que soit le contexte (regex sur la ligne normalisée sans préfixe `do`, insensible à la casse)
+# Couvre également les abréviations Cisco IOS courantes (rel, wr er, era, del, no ip rout, etc.).
 BLACKLIST = [
-    (r"^\s*erase\b",                        "Effacement de la mémoire (erase) interdit"),
-    (r"^\s*write\s+erase\b",                "write erase interdit"),
-    (r"^\s*format\b",                       "Formatage interdit"),
-    (r"^\s*delete\s+(flash|nvram)",         "Suppression flash/nvram interdite"),
-    (r"^\s*reload\b(?!\s+in\s)",            "reload sec interdit — utiliser 'reload in <min>' annulable"),
-    (r"^\s*no\s+ip\s+routing\b",            "Désactivation du routage interdite"),
-    (r"^\s*no\s+vlan\s+1\b",                "Suppression du VLAN 1 interdite"),
-    (r"^\s*no\s+enable\s+(secret|password)","Suppression du mot de passe enable interdite"),
-    (r"^\s*no\s+username\b",                "Suppression d'un compte local interdite"),
-    (r"^\s*no\s+line\s+vty\b",              "Suppression des lignes VTY interdite"),
-    (r"^\s*no\s+interface\s+vlan",          "Suppression d'une SVI (interface Vlan) interdite"),
-    (r"^\s*boot\s+system\b",                "Changement d'image de boot interdit"),
-    (r"^\s*archive\s+download",             "Téléchargement d'image interdit via NAICA"),
-    (r"^\s*tclsh\b",                        "Shell TCL interdit"),
-    (r"^\s*(no\s+)?crypto\s+key\s+zeroize", "Destruction des clés crypto interdite"),
+    (r"^\s*era(?:s(?:e)?)?\b",                                              "Effacement de la mémoire (erase) interdit"),
+    (r"^\s*wr(?:i(?:t(?:e)?)?)?\s+er(?:a(?:s(?:e)?)?)?\b",                  "write erase interdit"),
+    (r"^\s*form(?:a(?:t)?)?\b",                                             "Formatage interdit"),
+    (r"^\s*del(?:e(?:t(?:e)?)?)?\s+(?:flash|nvram|bootflash|disk|usbflash)","Suppression flash/nvram interdite"),
+    (r"^\s*rel(?:o(?:a(?:d)?)?)?\b(?!\s+in\s+\d+)",                         "reload sec interdit — utiliser 'reload in <min>' annulable"),
+    (r"^\s*no\s+ip\s+rout(?:i(?:n(?:g)?)?)?\b",                             "Désactivation du routage interdite"),
+    (r"^\s*no\s+vl(?:a(?:n)?)?\s+1\b",                                      "Suppression du VLAN 1 interdite"),
+    (r"^\s*no\s+en(?:a(?:b(?:l(?:e)?)?)?)?\s+(?:sec(?:r(?:e(?:t)?)?)?|pass(?:w(?:o(?:r(?:d)?)?)?)?)\b",
+                                                                             "Suppression du mot de passe enable interdite"),
+    (r"^\s*no\s+user(?:n(?:a(?:m(?:e)?)?)?)?\b",                            "Suppression d'un compte local interdite"),
+    (r"^\s*no\s+lin(?:e)?\s+vty\b",                                         "Suppression des lignes VTY interdite"),
+    (r"^\s*no\s+int(?:e(?:r(?:f(?:a(?:c(?:e)?)?)?)?)?)?\s+vl(?:a(?:n)?)?",  "Suppression d'une SVI (interface Vlan) interdite"),
+    (r"^\s*boot\s+sys(?:t(?:e(?:m)?)?)?\b",                                 "Changement d'image de boot interdit"),
+    (r"^\s*arch(?:i(?:v(?:e)?)?)?\s+down(?:l(?:o(?:a(?:d)?)?)?)?",          "Téléchargement d'image interdit via NAICA"),
+    (r"^\s*tclsh\b",                                                        "Shell TCL interdit"),
+    (r"^\s*(?:no\s+)?cry(?:p(?:t(?:o)?)?)?\s+key\s+zero(?:i(?:z(?:e)?)?)?", "Destruction des clés crypto interdite"),
+    (r"^\s*end\s*$",                                                        "Sortie anticipée 'end' interdite dans un lot de configuration"),
 ]
+
+_CTRL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
+_DO_PREFIX = re.compile(r"^(?:do\s+)+", re.IGNORECASE)
+_SHUTDOWN_CMD = re.compile(r"^sh(?:u(?:t(?:d(?:o(?:w(?:n)?)?)?)?)?)?\s*$", re.IGNORECASE)
+_IFACE_RANGE = re.compile(r"^int(?:e(?:r(?:f(?:a(?:c(?:e)?)?)?)?)?)?\s+range\s+(.+)$", re.IGNORECASE)
+_IFACE_SINGLE = re.compile(
+    r"^int(?:e(?:r(?:f(?:a(?:c(?:e)?)?)?)?)?)?\s+([A-Za-z-]+)\s*([\d/.,:]+)$",
+    re.IGNORECASE,
+)
+_DEFAULT_IFACE = re.compile(
+    r"^def(?:a(?:u(?:l(?:t)?)?)?)?\s+int(?:e(?:r(?:f(?:a(?:c(?:e)?)?)?)?)?)?\s+(.+)$",
+    re.IGNORECASE,
+)
+_DANGEROUS_UPLINK_CMD = re.compile(
+    r"^(?:no\s+switchport\b|switchport\s+trunk\s+allowed\s+vlan\s+none\b)",
+    re.IGNORECASE,
+)
+
+
+def _expand_interface_spec(spec: str) -> List[str]:
+    """Développe une spécification d'interface ou de plage (`Gi0/1 - 4, Gi0/24`) en noms courts."""
+    results: List[str] = []
+    for part in spec.split(","):
+        chunk = part.strip()
+        if not chunk:
+            continue
+        m_range = re.match(
+            r"^([A-Za-z-]+)\s*([\d/]+/)(\d+)\s*-\s*(?:[A-Za-z-]*\s*[\d/]+/)?(\d+)$",
+            chunk,
+        )
+        if m_range:
+            kind, prefix, start_s, end_s = m_range.groups()
+            start, end = int(start_s), int(end_s)
+            if 0 <= start <= end and (end - start) <= 128:
+                for num in range(start, end + 1):
+                    results.append(normalize_ifname(f"{kind}{prefix}{num}"))
+                continue
+        compact = re.sub(r"\s+", "", chunk)
+        results.append(normalize_ifname(compact))
+    return results
 
 # Placeholders laissés tels quels depuis les textes de remédiation CIS
 # (ex. « enable secret <MOTDEPASSE> ») — ne doivent jamais partir sur l'équipement.
+# Ne doit PAS bloquer la commande Cisco légitime `service password-encryption`.
 _PLACEHOLDER = re.compile(
-    r"<[^>\n]{1,40}>|\bMOTDEPASSE\b|\bPASSWORD\b|\bVOTRE[_-]?MDP\b|\bCHANGE[_-]?ME\b",
+    r"<[^>\n]{1,40}>|\bMOTDEPASSE\b|(?<!service\s)\bPASSWORD\b(?!-)|\bVOTRE[_-]?MDP\b|\bCHANGE[_-]?ME\b",
     re.IGNORECASE,
 )
 
@@ -85,9 +129,15 @@ def check_commands(commands: List[str], device_id: Optional[int] = None) -> List
     Retourne la liste des violations (vide = autorisé)."""
     violations: List[str] = []
     protected = get_protected_ports(device_id) if device_id else {}
-    current_iface: Optional[str] = None
+    current_ifaces: List[str] = []
 
     for raw in commands:
+        if not isinstance(raw, str):
+            violations.append("Commande non textuelle interdite")
+            continue
+        if _CTRL_CHARS.search(raw):
+            violations.append("Caractères de contrôle (retour ligne / Ctrl-Z) interdits dans une commande")
+            continue
         line = raw.strip()
         if not line or line.startswith("!"):
             continue
@@ -98,26 +148,61 @@ def check_commands(commands: List[str], device_id: Optional[int] = None) -> List
                 f"(ex. <MOTDEPASSE>) : saisissez la vraie valeur avant d'appliquer"
             )
 
+        # Supprime tout préfixe `do ` (y compris répété) avant contrôle de liste noire
+        normalized = _DO_PREFIX.sub("", line).strip()
+
         for pattern, reason in BLACKLIST:
-            if re.search(pattern, line, re.IGNORECASE):
+            if re.search(pattern, normalized, re.IGNORECASE):
                 violations.append(f"« {line} » — {reason}")
                 break
 
-        # Suivi du contexte interface pour bloquer shutdown sur un port protégé
-        m = re.match(r"^interface\s+(\S+)", line, re.IGNORECASE)
-        if m:
-            current_iface = normalize_ifname(m.group(1))
+        # `default interface <uplink>` réinitialise un port protégé
+        m_def = _DEFAULT_IFACE.match(normalized)
+        if m_def:
+            for iface in _expand_interface_spec(m_def.group(1)):
+                if iface in protected:
+                    violations.append(
+                        f"« {line} » sur {iface} refusé — port protégé : {protected[iface]}"
+                    )
             continue
-        if re.match(r"^exit\b", line, re.IGNORECASE):
-            current_iface = None
+
+        # Suivi du contexte interface (simple ou `interface range`)
+        m_rng = _IFACE_RANGE.match(normalized)
+        if m_rng:
+            current_ifaces = _expand_interface_spec(m_rng.group(1))
             continue
-        if re.match(r"^shutdown\s*$", line, re.IGNORECASE):
-            if current_iface is None:
+
+        m_single = _IFACE_SINGLE.match(normalized)
+        if m_single:
+            current_ifaces = [normalize_ifname(f"{m_single.group(1)}{m_single.group(2)}")]
+            continue
+
+        m_fallback = re.match(r"^int(?:e(?:r(?:f(?:a(?:c(?:e)?)?)?)?)?)?\s+(\S+)", normalized, re.IGNORECASE)
+        if m_fallback:
+            current_ifaces = [normalize_ifname(m_fallback.group(1))]
+            continue
+
+        if re.match(r"^exit\b", normalized, re.IGNORECASE):
+            current_ifaces = []
+            continue
+
+        if _SHUTDOWN_CMD.match(normalized):
+            if not current_ifaces:
                 violations.append(f"« {line} » — shutdown hors contexte interface interdit")
-            elif current_iface in protected:
-                violations.append(
-                    f"« shutdown » sur {current_iface} refusé — port protégé : {protected[current_iface]}"
-                )
+            else:
+                for iface in current_ifaces:
+                    if iface in protected:
+                        violations.append(
+                            f"« shutdown » sur {iface} refusé — port protégé : {protected[iface]}"
+                        )
+            continue
+
+        if _DANGEROUS_UPLINK_CMD.match(normalized) and current_ifaces:
+            for iface in current_ifaces:
+                if iface in protected:
+                    violations.append(
+                        f"« {line} » sur {iface} refusé — port protégé : {protected[iface]}"
+                    )
 
     return violations
 

@@ -8,14 +8,42 @@ Usage:
     password = vault.get("beach_jump_pass")
 """
 
+import json
 import os
 import base64
+import tempfile
 from pathlib import Path
 from typing import Optional, Dict
 
 from cryptography.fernet import Fernet, InvalidToken
 
 from .paths import get_config_dir
+
+
+def _write_secure_bytes(target: Path, data: bytes) -> None:
+    """Écriture atomique avec permissions strictes 0600 (propriétaire uniquement)."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", dir=str(target.parent))
+    try:
+        try:
+            os.chmod(tmp_name, 0o600)
+        except OSError:
+            pass
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_name, target)
+        try:
+            os.chmod(target, 0o600)
+        except OSError:
+            pass
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def _vault_file() -> Path:
@@ -62,8 +90,7 @@ class Vault:
             return
         # Generate new key only for an explicit provisioning/writing caller.
         key = Fernet.generate_key()
-        key_file.parent.mkdir(parents=True, exist_ok=True)
-        key_file.write_bytes(key)
+        _write_secure_bytes(key_file, key)
         self._fernet = Fernet(key)
         print(f"[VAULT] New key generated at {key_file}. BACKUP THIS FILE SECURELY.")
 
@@ -91,15 +118,22 @@ class Vault:
         try:
             encrypted = vault_file.read_bytes()
             decrypted = self._get_fernet().decrypt(encrypted)
-            # Expect YAML-like KEY: value lines
-            result = {}
-            for line in decrypted.decode("utf-8").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                if ":" in line:
-                    k, v = line.split(":", 1)
-                    result[k.strip()] = v.strip()
+            raw_text = decrypted.decode("utf-8")
+            result: Dict[str, str] = {}
+            stripped = raw_text.lstrip()
+            if stripped.startswith("{"):
+                parsed = json.loads(raw_text)
+                if isinstance(parsed, dict):
+                    result = {str(k): str(v) for k, v in parsed.items()}
+            else:
+                # Rétrocompatibilité avec l'ancien format texte `KEY: value`
+                for line in raw_text.splitlines():
+                    line = line.strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    if ":" in line:
+                        k, v = line.split(":", 1)
+                        result[k.strip()] = v.strip()
             self._cache = result
             return result
         except Exception as e:
@@ -130,12 +164,12 @@ class Vault:
         """Encrypt and save a dict of secrets to vault.yaml.enc."""
         if self._read_only:
             raise VaultError("Cannot write a read-only vault")
-        content = "\n".join(f"{k}: {v}" for k, v in sorted(secrets.items()))
+        clean = {str(k): str(v) for k, v in sorted(secrets.items())}
+        content = json.dumps(clean, ensure_ascii=False, sort_keys=True)
         encrypted = self.encrypt(content)
         vault_file = _vault_file()
-        vault_file.parent.mkdir(parents=True, exist_ok=True)
-        vault_file.write_bytes(encrypted)
-        self._cache = secrets
+        _write_secure_bytes(vault_file, encrypted)
+        self._cache = clean
 
 
 def inspect_vault() -> Dict[str, str]:

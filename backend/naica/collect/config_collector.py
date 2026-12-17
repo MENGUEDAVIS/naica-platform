@@ -412,12 +412,23 @@ class ConfigCollector:
             pass
 
     # Verbes de consultation autorisés dans la console (lecture seule — aucune modif possible)
-    READONLY_VERBS = ("show", "dir", "ping", "traceroute", "more", "terminal length")
+    READONLY_VERBS = ("show", "dir", "ping", "traceroute", "terminal length")
+    _FORBIDDEN_RO_CTRL = re.compile(r"[\x00-\x1f\x7f]")
+    _FORBIDDEN_RO_PIPE = re.compile(r"\|\s*(redirect|tee|append|format)\b", re.IGNORECASE)
 
     @classmethod
     def is_readonly_command(cls, command: str) -> bool:
-        c = (command or "").strip().lower()
-        return any(c == v or c.startswith(v + " ") for v in cls.READONLY_VERBS)
+        if not isinstance(command, str):
+            return False
+        if cls._FORBIDDEN_RO_CTRL.search(command):
+            return False
+        c = command.strip()
+        if not c or len(c) > 512:
+            return False
+        if cls._FORBIDDEN_RO_PIPE.search(c):
+            return False
+        cl = c.lower()
+        return any(cl == v or cl.startswith(v + " ") for v in cls.READONLY_VERBS)
 
     def run_show(self, hostname: str, command: str, protocol: Optional[str] = None) -> Dict[str, Any]:
         """Exécute UNE commande de consultation (show/ping/…) et renvoie sa sortie.

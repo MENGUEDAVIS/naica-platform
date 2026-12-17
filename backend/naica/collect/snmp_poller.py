@@ -617,7 +617,7 @@ def poll_device(device: Dict[str, Any]) -> int:
         if cpu is not None or mem is not None:
             batch.append((
                 dev_id,
-                "System",
+                "system",
                 0, 0, 0, 0,
                 "up", cpu, mem,
             ))

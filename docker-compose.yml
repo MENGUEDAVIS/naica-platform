@@ -10,8 +10,8 @@
 #   Prometheus      → http://<serveur>:9091
 #   Grafana         → http://<serveur>:3001   (admin / voir GF_SECURITY_ADMIN_PASSWORD)
 #
-# L'hôte doit joindre le réseau CFAO (10.68.x) pour la collecte (Telnet/SSH, SNMP,
-# FortiGate 11443, OpenNMS 8980). Ollama local sur l'hôte = http://host.docker.internal:11434.
+# L'hôte doit joindre le réseau d'administration supervisé (SSH/SNMP, pare-feu,
+# connecteurs Zabbix/PRTG/OpenNMS/UniFi). Ollama local sur l'hôte = http://host.docker.internal:11434.
 
 services:
   postgres:
@@ -48,8 +48,14 @@ services:
       - NAICA_DB_BACKEND=${NAICA_DB_BACKEND:-postgres}
       - NAICA_ALLOW_PROD_POSTGRES=${NAICA_ALLOW_PROD_POSTGRES:-true}
       - NAICA_PG_URL=postgresql+psycopg://${NAICA_PG_USER:-naica}:${NAICA_PG_PASSWORD:-naica_pg_local}@postgres:5432/${NAICA_PG_DB:-naica}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_RAW
     ports:
-      - "${NAICA_API_PORT:-8005}:8000"      # API JSON + /metrics (optionnel en externe)
+      - "127.0.0.1:${NAICA_API_PORT:-8005}:8000"      # API JSON + /metrics (local uniquement par défaut)
       - "${NAICA_FLOW_PORT:-2055}:2055/udp"  # collecteur NetFlow
     volumes:
       - ./backend/config:/app/etc/naica     # settings.yaml + .vault_key + inventory.yaml
@@ -80,8 +86,12 @@ services:
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
-      - "${NAICA_PROM_PORT:-9091}:9090"
+      - "127.0.0.1:${NAICA_PROM_PORT:-9091}:9090"
     depends_on:
       - backend
 
@@ -90,7 +100,7 @@ services:
     container_name: naica-grafana
     restart: unless-stopped
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-naica}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-${GRAFANA_PASSWORD:?Définir GRAFANA_ADMIN_PASSWORD dans .env}}
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       - grafana-data:/var/lib/grafana

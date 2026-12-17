@@ -61,6 +61,7 @@ jobs:
           NAICA_LIVE_CONFIG_APPLY_ENABLED: "false"
         run: |
           pytest \
+            backend/tests/test_security_hardening_p0.py \
             backend/tests/test_rbac_hardening.py \
             backend/tests/test_auth_bootstrap.py \
             backend/tests/test_glpi_readiness_hardening.py \

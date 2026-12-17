@@ -7,6 +7,9 @@ sur la base : aucune écriture ici.
 """
 
 import os
+import re
+import threading
+import time
 from fastapi import APIRouter, Query, Request, Response, Depends, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
@@ -97,9 +100,33 @@ class LoginBody(BaseModel):
     password: str
 
 
+_LOGIN_ATTEMPTS: Dict[str, List[float]] = {}
+_LOGIN_LOCK = threading.Lock()
+_LOGIN_WINDOW_SEC = 300.0
+_LOGIN_MAX_ATTEMPTS = 20
+_HOSTNAME_VALID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_ALLOWED_PROTOCOLS = {"ssh", "telnet", "none"}
+
+
+def _check_login_rate_limit(key: str) -> None:
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return
+    now = time.time()
+    with _LOGIN_LOCK:
+        hits = [t for t in _LOGIN_ATTEMPTS.get(key, []) if (now - t) < _LOGIN_WINDOW_SEC]
+        if len(hits) >= _LOGIN_MAX_ATTEMPTS:
+            _LOGIN_ATTEMPTS[key] = hits
+            raise HTTPException(429, "Trop de tentatives de connexion. Réessayez dans quelques minutes.")
+        hits.append(now)
+        _LOGIN_ATTEMPTS[key] = hits
+
+
 @auth_router.post("/login")
-def login(body: LoginBody, response: Response) -> Dict[str, Any]:
-    naica_auth.ensure_default_admin()
+def login(body: LoginBody, request: Request, response: Response) -> Dict[str, Any]:
+    client_ip = (request.client.host if request.client else "unknown") or "unknown"
+    _check_login_rate_limit(f"{client_ip}:{(body.username or '').strip().lower()}")
+    if db.count_users() == 0:
+        naica_auth.ensure_default_admin()
     user = naica_auth.authenticate(body.username, body.password)
     if not user:
         _audit_api_action("auth", body.username or "unknown", "login_failed", body.username or "anonymous", "UNAUTHENTICATED", "REJECTED", "Identifiants invalides")
@@ -504,8 +531,20 @@ def add_device(body: AddDeviceBody, _op: Dict[str, Any] = Depends(require_operat
     Avec check=true, teste immédiatement la connectivité SSH.
     Pour renommer : envoyer previous_hostname=ancien + hostname=nouveau."""
     host = body.hostname.strip()
-    if not host or not body.ip.strip() or not body.site.strip():
+    ip_str = body.ip.strip()
+    site_str = body.site.strip()
+    if not host or not ip_str or not site_str:
         raise HTTPException(400, "hostname, ip et site sont obligatoires")
+    if not _HOSTNAME_VALID_RE.match(host):
+        raise HTTPException(400, "hostname invalide (caractères autorisés : A-Z, 0-9, ., _, -)")
+    import ipaddress as _ipaddr
+    try:
+        _ipaddr.ip_address(ip_str)
+    except ValueError:
+        raise HTTPException(400, "Adresse IP invalide")
+    proto = (body.protocol or "ssh").strip().lower()
+    if proto not in _ALLOWED_PROTOCOLS:
+        raise HTTPException(400, f"Protocole invalide (attendu : {', '.join(sorted(_ALLOWED_PROTOCOLS))})")
 
     prev = (body.previous_hostname or "").strip()
     renamed = False
@@ -2547,20 +2586,25 @@ class FortiFetchBody(BaseModel):
 
 @router.post("/fortigate/fetch")
 def fortigate_fetch(body: FortiFetchBody, _op: Dict[str, Any] = Depends(require_operator)) -> Dict[str, Any]:
+    import ipaddress
     from config.loader import load_settings
     cfg = load_settings().raw().get("fortigate", {})
     if not cfg.get("enabled"):
         return {"ok": False, "error": "API FortiGate désactivée (Paramètres → FortiGate)."}
-    ip = body.host
-    site = body.host
-    dev = db.get_device_by_hostname(body.host)
-    if dev:
-        ip = dev["ip"]
-        site = dev.get("site") or body.host
+    host_ref = (body.host or "").strip()
+    dev = db.get_device_by_hostname(host_ref)
+    if not dev or (dev.get("role") or "").lower() != "firewall":
+        raise HTTPException(404, "Pare-feu FortiGate introuvable dans l'inventaire (role=firewall requis).")
+    ip = (dev.get("ip") or "").strip()
+    try:
+        ipaddress.ip_address(ip)
+    except ValueError:
+        raise HTTPException(400, "Adresse IP du pare-feu invalide dans l'inventaire.")
+    site = dev.get("site") or dev.get("hostname") or host_ref
     try:
         from naica.collect.fortigate_api import fetch_and_analyze
         report = fetch_and_analyze(ip, read_only=True)
-        report["history"] = _forti_persist(site, f"API {body.host}", report)
+        report["history"] = _forti_persist(site, f"API {dev['hostname']}", report)
         return {"ok": True, **report}
     except Exception as e:
         return {"ok": False, "error": str(e)}
@@ -2600,6 +2644,10 @@ def user_role(username: str, body: RoleBody, _a: Dict[str, Any] = Depends(requir
     if body.role in naica_auth.ROLES:
         prev = db.get_user(username)
         prev_role = prev.get("role") if prev else None
+        if prev_role == "admin" and body.role != "admin":
+            admins = [u for u in db.list_users() if u["role"] == "admin" and u["active"]]
+            if len(admins) <= 1:
+                raise HTTPException(400, "Impossible de rétrograder le dernier administrateur actif.")
         db.update_user_role(username, body.role)
         db.delete_user_sessions(username)
         _audit_api_action("user", username, "user_role_change", _a.get("username", "admin"), prev_role, body.role, "Role updated; sessions revoked")
@@ -2666,7 +2714,8 @@ class PasswordBody(BaseModel):
 def user_password(username: str, body: PasswordBody, _a: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
     if db.get_user(username) and body.password:
         db.update_user_password(username, naica_auth.hash_password(body.password))
-        _audit_api_action("user", username, "user_password_reset", _a.get("username", "admin"), "ACTIVE", "ACTIVE", "Password updated")
+        db.delete_user_sessions(username)
+        _audit_api_action("user", username, "user_password_reset", _a.get("username", "admin"), "ACTIVE", "ACTIVE", "Password updated; sessions revoked")
     return {"ok": True}
 
 

@@ -21,7 +21,13 @@ from naica.status import classify_reachability
 
 
 def _esc(v: Any) -> str:
-    return str(v or "").replace("\\", "\\\\").replace('"', '\\"')
+    return (
+        str(v or "")
+        .replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "")
+    )
 
 
 def _line(name: str, labels: Dict[str, Any], value) -> str:
@@ -40,7 +46,7 @@ def _latest_system_metrics() -> Dict[int, Dict[str, Any]]:
             SELECT m.device_id, m.cpu_pct, m.mem_pct
             FROM snmp_metrics m
             JOIN (SELECT device_id, MAX(id) mid FROM snmp_metrics
-                  WHERE interface_name='system' GROUP BY device_id) x
+                  WHERE LOWER(interface_name)='system' GROUP BY device_id) x
               ON m.id = x.mid
             """
         ).fetchall()

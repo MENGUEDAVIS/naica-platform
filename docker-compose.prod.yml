@@ -38,8 +38,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     cap_add:
       - NET_RAW
+    mem_limit: 2g
     environment:
       # Logs Python non bufferisés : indispensable pour diagnostiquer via docker logs
       - PYTHONUNBUFFERED=1
@@ -52,8 +57,9 @@ services:
       - NAICA_DB_BACKEND=${NAICA_DB_BACKEND:-postgres}
       - NAICA_ALLOW_PROD_POSTGRES=${NAICA_ALLOW_PROD_POSTGRES:-true}
       - NAICA_PG_URL=postgresql+psycopg://${NAICA_PG_USER:-naica}:${NAICA_PG_PASSWORD}@postgres:5432/${NAICA_PG_DB:-naica}
+      - NAICA_METRICS_TOKEN=${NAICA_METRICS_TOKEN:-}
     ports:
-      - "${NAICA_BACKEND_PORT:-18405}:8000"
+      - "127.0.0.1:${NAICA_BACKEND_PORT:-18405}:8000"
       - "${NAICA_FLOW_PORT:-12055}:2055/udp"
     volumes:
       - ./config:/app/etc/naica
@@ -68,12 +74,18 @@ services:
     container_name: naica-frontend
     restart: unless-stopped
     pull_policy: if_not_present
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
     environment:
       - BACKEND_URL=http://backend:8000
     ports:
       - "${NAICA_FRONTEND_PORT:-18095}:3000"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   prometheus:
     image: prom/prometheus:v2.54.1
@@ -82,8 +94,13 @@ services:
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
     ports:
-      - "${NAICA_PROMETHEUS_PORT:-19091}:9090"
+      - "127.0.0.1:${NAICA_PROMETHEUS_PORT:-19091}:9090"
     depends_on:
       - backend
 
@@ -91,9 +108,14 @@ services:
     image: grafana/grafana:11.2.0
     container_name: naica-grafana
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-naica}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Définir GRAFANA_ADMIN_PASSWORD dans .env}
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       - grafana-data:/var/lib/grafana

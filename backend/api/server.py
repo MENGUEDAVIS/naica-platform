@@ -41,6 +41,9 @@ async def request_correlation_middleware(request: Request, call_next):
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Correlation-ID"] = correlation_id
     response.headers["X-Response-Time-Ms"] = str(duration_ms)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     return response
 
 
@@ -80,8 +83,9 @@ app.add_middleware(
 )
 
 # Couche REST JSON (/api/v1) consommée par le frontend Next.js
+import secrets
 from fastapi import Depends
-from api.rest import router as rest_router, auth_router, enforce_view_access
+from api.rest import router as rest_router, auth_router, enforce_view_access, require_viewer
 from api.change_vault_routes import router as change_vault_router
 from api.realtime_events_routes import router as realtime_events_router
 from api.capacity_sla_routes import router as capacity_sla_router
@@ -218,9 +222,28 @@ async def ready():
 
 
 
+def _require_metrics_access(request: Request) -> None:
+    """Protège /metrics : exige NAICA_METRICS_TOKEN si configuré, sinon une session viewer ou une requête locale/interne."""
+    expected = (os.environ.get("NAICA_METRICS_TOKEN") or "").strip()
+    auth_header = (request.headers.get("authorization") or "").strip()
+    bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else ""
+    if expected:
+        if bearer and secrets.compare_digest(bearer, expected):
+            return
+        raise HTTPException(status_code=401, detail="Jeton Prometheus invalide ou manquant")
+    # Sans NAICA_METRICS_TOKEN explicite : autorise un viewer authentifié OU Prometheus local/réseau Docker privé
+    if bearer and db.get_session(bearer):
+        return
+    client_host = (request.client.host if request.client else "") or ""
+    if client_host in ("127.0.0.1", "::1", "testclient") or client_host.startswith(("172.", "10.", "192.168.")):
+        return
+    raise HTTPException(status_code=401, detail="Authentification requise pour /metrics")
+
+
 @app.get("/metrics")
-def metrics():
+def prometheus_metrics(request: Request):
     """Exposition Prometheus (TSDB) — scrutée par Prometheus, lue par Grafana."""
+    _require_metrics_access(request)
     from fastapi.responses import PlainTextResponse
     from api.metrics_exporter import build_metrics
     return PlainTextResponse(build_metrics(), media_type="text/plain; version=0.0.4")
@@ -250,13 +273,13 @@ def _all_metric_names() -> List[str]:
 
 
 @app.post("/search")
-async def search(request: Request):
+async def search(request: Request, _user: Dict[str, Any] = Depends(require_viewer)):
     """Ancien protocole SimpleJSON — liste plate des métriques."""
     return _all_metric_names()
 
 
 @app.post("/metrics")
-async def metrics(request: Request):
+async def simplejson_metrics(request: Request, _user: Dict[str, Any] = Depends(require_viewer)):
     """
     Endpoint utilisé par simpod-json-datasource pour peupler le menu déroulant 'Metric'.
     Réponse attendue : liste de {"label": ..., "value": ...}.
@@ -265,7 +288,7 @@ async def metrics(request: Request):
 
 
 @app.post("/metric-payload-options")
-async def metric_payload_options(request: Request):
+async def metric_payload_options(request: Request, _user: Dict[str, Any] = Depends(require_viewer)):
     """Options de payload pour simpod (aucune nécessaire ici)."""
     return []
 
@@ -290,7 +313,7 @@ def _time_range_from_body(body: Dict) -> (datetime, datetime):
 
 
 @app.post("/query")
-async def query(request: Request):
+async def query(request: Request, _user: Dict[str, Any] = Depends(require_viewer)):
     body = await request.json()
     targets = body.get("targets", [])
     from_dt, to_dt = _time_range_from_body(body)
@@ -367,7 +390,7 @@ async def query(request: Request):
 
 
 @app.post("/annotations")
-async def annotations(request: Request):
+async def annotations(request: Request, _user: Dict[str, Any] = Depends(require_viewer)):
     """Return annotations for important events (drifts, critical findings)."""
     body = await request.json()
     from_dt, to_dt = _time_range_from_body(body)

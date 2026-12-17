@@ -418,7 +418,7 @@ def test_cef_escaping_and_syslog_test_and_sync(isolated_db):
         "Port|Down\\Alert\nLine2",
         {"msg": "key=val\\path\nnext", "dhost": "SW-CORE-01"},
     )
-    assert cef.startswith("CEF:0|CFAO|NAICA|2.0|")
+    assert cef.startswith("CEF:0|NAICA|NAICA|2.0|")
     assert r"NAICA\|SIG\\1" in cef
     assert r"Port\|Down\\Alert Line2" in cef
     assert "|10|" in cef
@@ -450,7 +450,7 @@ def test_cef_escaping_and_syslog_test_and_sync(isolated_db):
     assert "NAICA-TEST-001" in t_res["sample_cef"]
     assert len(sent) == 1
     assert sent[0]["protocol"] == "tcp"
-    assert "CEF:0|CFAO|NAICA|2.0|NAICA-TEST-001|" in sent[0]["message"]
+    assert "CEF:0|NAICA|NAICA|2.0|NAICA-TEST-001|" in sent[0]["message"]
 
     # Insérer 2 alertes NAICA (1 CRITIQUE, 1 MOYENNE) -> seule CRITIQUE doit être exportée (min_severity=HAUTE)
     with db.get_conn() as conn:
